@@ -222,9 +222,17 @@
       width: 16px;
     }
 
+    // The box sits on the label's first line and keeps its size, so a label that
+    // runs to several lines wraps beside the box instead of dropping under it.
     &.#{$px}-input--inline {
+      align-items: flex-start;
+      flex-wrap: nowrap;
+
       .#{$px}-input__input {
-        align-self: center;
+        align-self: flex-start;
+        flex-shrink: 0;
+        margin-bottom: 0;
+        margin-top: calc((#{$font-size-body-medium} * 1.4 - 16px) / 2);
       }
     }
   }
@@ -252,6 +260,12 @@
     justify-content: flex-end;
     position: relative;
     transition: padding 0.25s;
+
+    // The reserved validation line is a flex item too, and row-reverse would put
+    // it ahead of the box, insetting the box from the edge it should sit on.
+    .#{$px}-input__empty-validation {
+      display: none;
+    }
 
     &.#{$px}-input--invalid,
     &.#{$px}-input--warn {
