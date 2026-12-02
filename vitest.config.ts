@@ -15,8 +15,10 @@ export default mergeConfig(viteConfig, {
       exclude: [
         '**/*.test.{ts,tsx}',
         '**/*.stories.{ts,tsx}',
+        '**/*.stories.*.{ts,tsx}',
         '**/design/**/*.{ts,tsx}',
         '.template/**/*.{ts,tsx}',
+        '.claude/worktrees/**',
         '**/index.ts',
         '**/types.ts',
         '**/assets/**',
@@ -49,6 +51,7 @@ export default mergeConfig(viteConfig, {
             'scripts',
             'storybook',
             '.template/**/*.{ts,tsx}',
+            '.claude/worktrees/**',
           ],
           setupFiles: ['./config/vitest/setupTest.ts'],
           restoreMocks: true,

@@ -1,4 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { SSRMediaQuery } from '../../providers/SeldonProvider/utils';
 import { runCommonTests } from '../../utils/testUtils';
 import { FilterButton } from './FilterButton';
 import { FilterDropdownMenuDesktop } from './FilterDropdownMenuDesktop';
@@ -43,6 +46,82 @@ describe('FiltersInline', () => {
     expect(screen.getByTestId('multi-filters-Filters-button-filter-button')).toBeInTheDocument();
     expect(screen.getAllByTestId('multi-filters-Sale-button-filter-button').length).toBeGreaterThan(0);
     expect(screen.getAllByTestId('multi-filters-Departments-button-filter-button').length).toBeGreaterThan(0);
+  });
+
+  it('counts active dimensions on the main filter badge by default', () => {
+    const activeFilters = filters.map((filter, index) =>
+      index === 0
+        ? {
+            ...filter,
+            filterDimensions: new Set([
+              { label: 'Foo', active: true },
+              { label: 'Bar', active: true },
+            ]),
+          }
+        : filter,
+    );
+    render(<FiltersInline id="default-count" mainFilterLabel={FilterButtonType.Filter} filters={activeFilters} />);
+    expect(screen.getByTestId('default-count-Filters-button-filter-count')).toHaveTextContent('2');
+  });
+
+  it('uses mainFilterCount for the main filter badge when provided', () => {
+    render(
+      <FiltersInline
+        id="override-count"
+        mainFilterLabel={FilterButtonType.Filter}
+        filters={filters}
+        mainFilterCount={4}
+      />,
+    );
+    expect(screen.getByTestId('override-count-Filters-button-filter-count')).toHaveTextContent('4');
+    expect(screen.getByTestId('override-count-Filters-button-filter-button')).toHaveClass(
+      'seldon-filter-button--selected',
+    );
+  });
+
+  it('hides the main filter badge when mainFilterCount is 0', () => {
+    const activeFilters = filters.map((filter, index) =>
+      index === 0 ? { ...filter, filterDimensions: new Set([{ label: 'Foo', active: true }]) } : filter,
+    );
+    render(
+      <FiltersInline
+        id="zero-count"
+        mainFilterLabel={FilterButtonType.Filter}
+        filters={activeFilters}
+        mainFilterCount={0}
+      />,
+    );
+    expect(screen.queryByTestId('zero-count-Filters-button-filter-count')).not.toBeInTheDocument();
+  });
+
+  // Clicking another filter's button while one dropdown is open has to open
+  // that dropdown, not just close the first one
+  it('switches straight from one open dropdown to another', async () => {
+    const ControlledFilters = () => {
+      const [filtersListState, setFiltersListState] = useState(Array(filters.length + 1).fill(false));
+      return (
+        <FiltersInline
+          id="switch-filters"
+          mainFilterLabel={FilterButtonType.Filter}
+          filters={filters}
+          filtersListState={filtersListState}
+          setFiltersLabelListState={setFiltersListState}
+        />
+      );
+    };
+    // Desktop only: jsdom would otherwise also open the mobile drawer
+    render(
+      <SSRMediaQuery.MediaContextProvider onlyMatch={['md']}>
+        <ControlledFilters />
+      </SSRMediaQuery.MediaContextProvider>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sale button' }));
+    expect(screen.getByRole('dialog', { name: 'Sale dropdown' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Departments button' }));
+    expect(screen.queryByRole('dialog', { name: 'Sale dropdown' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Departments dropdown' })).toBeInTheDocument();
   });
 
   it('renders nothing for SubFilterDropdown if filters is empty', () => {

@@ -9,6 +9,7 @@ import { ButtonVariants } from '../../components/Button/types';
 import { Icon, IconName } from '../../components/Icon';
 import IconButton from '../../components/IconButton/IconButton';
 import { SSRMediaQuery } from '../../providers/SeldonProvider/utils';
+import './_accountPageHeader.scss';
 
 export interface AccountPageHeaderProps extends ComponentProps<'div'> {
   /** The main title displayed at the top of the account page */
@@ -98,7 +99,11 @@ const AccountPageHeader = forwardRef<HTMLDivElement, AccountPageHeaderProps>(
     );
 
     return (
-      <div {...commonProps} className={classnames(baseClassName, className)} ref={ref}>
+      <div
+        {...commonProps}
+        className={classnames(baseClassName, { [`${baseClassName}--no-divider`]: !showDivider }, className)}
+        ref={ref}
+      >
         <div className={`${baseClassName}__container`}>
           {overline && <Text className={`${baseClassName}__overline`}>{overline}</Text>}
           <div className={`${baseClassName}__title-wrapper`}>

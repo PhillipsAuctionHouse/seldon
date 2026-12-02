@@ -2,6 +2,7 @@ import React, { forwardRef, useState, Children, cloneElement, ReactNode } from '
 import { getCommonProps } from '../../utils';
 import classnames from 'classnames';
 import Filter, { FilterProps } from '../../components/Filter/Filter';
+import './_filterMenu.scss';
 
 export interface FilterMenuProps<ElementType = HTMLFormElement> extends React.HTMLAttributes<ElementType> {
   /**
@@ -32,7 +33,7 @@ const FilterMenu = forwardRef<HTMLFormElement, FilterMenuProps>(
     const isViewAllSet = viewAllFilter?.length;
 
     const parsedChildren = Children.map(children, (childElement) =>
-      React.isValidElement(childElement) && childElement.type === Filter
+      React.isValidElement<FilterProps>(childElement) && childElement.type === Filter
         ? cloneElement(childElement, {
             setViewAllFilter,
             hidden: !isViewAllSet ? false : viewAllFilter !== childElement.props.name,

@@ -2,6 +2,7 @@ import { ComponentProps, forwardRef } from 'react';
 import { getCommonProps } from '../../utils';
 import classnames from 'classnames';
 import { Text } from '../Text';
+import './_favoritingTileButton.scss';
 
 export interface FavoritingTileButtonProps extends ComponentProps<'button'> {
   /**
@@ -52,6 +53,7 @@ const FavoritingTileButton = forwardRef<HTMLButtonElement, FavoritingTileButtonP
 
     return (
       <button
+        type="button"
         {...commonProps}
         className={classnames(baseClassName, className, {
           [`${baseClassName}--lot-in-list`]: isLotInList,

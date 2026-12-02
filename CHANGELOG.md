@@ -1,3 +1,218 @@
+# [1.288.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.287.2...v1.288.0) (2026-12-02)
+
+
+### Features
+
+* **Icon:** L3-17086 add Copy and Copied icons ([#977](https://github.com/PhillipsAuctionHouse/seldon/issues/977)) ([1cddb75](https://github.com/PhillipsAuctionHouse/seldon/commit/1cddb750f1c507305549f955ec38c0cfe793c72b))
+
+## [1.287.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.287.1...v1.287.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **Input:** L3-17087 put inline checkboxes and radios flush with their column and on the first line of a long label ([#978](https://github.com/PhillipsAuctionHouse/seldon/issues/978)) ([873b2c2](https://github.com/PhillipsAuctionHouse/seldon/commit/873b2c2f7fdbc27f6ecf9f5ccc2d902d87827067))
+
+## [1.287.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.287.0...v1.287.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **Button:** L3-17088 give disabled primary buttons grey text instead of white on light grey ([#979](https://github.com/PhillipsAuctionHouse/seldon/issues/979)) ([d5fa17d](https://github.com/PhillipsAuctionHouse/seldon/commit/d5fa17dff827993f72fedae62c5a3386c6925993))
+
+# [1.287.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.286.2...v1.287.0) (2026-11-11)
+
+
+### Features
+
+* **Toast:** L3-16034 add an error variant with a red background ([#974](https://github.com/PhillipsAuctionHouse/seldon/issues/974)) ([ee0207e](https://github.com/PhillipsAuctionHouse/seldon/commit/ee0207e015f8b30e6b2c1e1ed3307a3355adf534))
+
+## [1.286.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.286.1...v1.286.2) (2026-11-11)
+
+
+### Bug Fixes
+
+* **ComboBox:** L3-16607 stop outside clicks, Tab and Escape reverting a controlled value ([#973](https://github.com/PhillipsAuctionHouse/seldon/issues/973)) ([1b03d82](https://github.com/PhillipsAuctionHouse/seldon/commit/1b03d8216e9b3334c05186dfcc990bceb4fad2c0))
+
+## [1.286.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.286.0...v1.286.1) (2026-11-10)
+
+
+### Bug Fixes
+
+* **ComboBox:** L3-16596 close on the first outside click when a form has several ComboBoxes ([#972](https://github.com/PhillipsAuctionHouse/seldon/issues/972)) ([7e8b340](https://github.com/PhillipsAuctionHouse/seldon/commit/7e8b340888c45e05981a5c8d9cbcf0310aecad07))
+
+# [1.286.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.285.4...v1.286.0) (2026-11-09)
+
+
+### Features
+
+* **Input:** L3-16182 focus ring shows on mouse click, and its 4px offset is clipped inside scrolling containers ([#969](https://github.com/PhillipsAuctionHouse/seldon/issues/969)) ([4c8aaa4](https://github.com/PhillipsAuctionHouse/seldon/commit/4c8aaa485303ce42830a9681d03f297723b77db8))
+
+## [1.285.4](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.285.3...v1.285.4) (2026-11-05)
+
+
+### Bug Fixes
+
+* **AccountPageHeader:** L3-16340 put the divider 16px below the header text ([#970](https://github.com/PhillipsAuctionHouse/seldon/issues/970)) ([6c07aff](https://github.com/PhillipsAuctionHouse/seldon/commit/6c07aff89102c28e03f1984487e130c622d15a52))
+
+## [1.285.3](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.285.2...v1.285.3) (2026-11-04)
+
+
+### Bug Fixes
+
+* **FiltersInline:** L3-16033 open the next filter dropdown when switching from an open one ([#968](https://github.com/PhillipsAuctionHouse/seldon/issues/968)) ([f78fd7e](https://github.com/PhillipsAuctionHouse/seldon/commit/f78fd7e8fba94bdaa0f31b933217fa01d9d98868))
+
+## [1.285.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.285.1...v1.285.2) (2026-11-04)
+
+
+### Bug Fixes
+
+* **AccountPageHeader:** L3-16340 keep 16px below the header when showDivider is false ([#963](https://github.com/PhillipsAuctionHouse/seldon/issues/963)) ([e6093d7](https://github.com/PhillipsAuctionHouse/seldon/commit/e6093d7712f7651c8994c8b8831098498481057a))
+
+## [1.285.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.285.0...v1.285.1) (2026-11-04)
+
+
+### Bug Fixes
+
+* **PhoneNumberInput:** L3-16329 report country changes and sync countryCode prop ([#962](https://github.com/PhillipsAuctionHouse/seldon/issues/962)) ([cc9b3bd](https://github.com/PhillipsAuctionHouse/seldon/commit/cc9b3bd9fa02ffab2071c4e335bd9211f0bcf337))
+
+# [1.285.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.284.0...v1.285.0) (2026-11-03)
+
+
+### Features
+
+* **modal:** L3-15293 keep the close button in the corner when Button CSS loads after Modal CSS ([#965](https://github.com/PhillipsAuctionHouse/seldon/issues/965)) ([c992b72](https://github.com/PhillipsAuctionHouse/seldon/commit/c992b72f206a2aad1552053b27daac82ee6ff6bb))
+
+# [1.284.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.283.5...v1.284.0) (2026-10-30)
+
+
+### Features
+
+* **pinch-zoom:** L3-16043 let right-click and long-press save the zoom image ([#961](https://github.com/PhillipsAuctionHouse/seldon/issues/961)) ([fd2f026](https://github.com/PhillipsAuctionHouse/seldon/commit/fd2f0262c84b44d9e237b213c8ad42b6dc709de2))
+
+## [1.283.5](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.283.4...v1.283.5) (2026-10-30)
+
+
+### Bug Fixes
+
+* **modal:** L3-16185 close only on overlay clicks so password-manager UI doesn't dismiss the modal ([#954](https://github.com/PhillipsAuctionHouse/seldon/issues/954)) ([62f02ef](https://github.com/PhillipsAuctionHouse/seldon/commit/62f02ef8f9fe9044f1b60db4ed2286132323ef5b))
+
+## [1.283.4](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.283.3...v1.283.4) (2026-10-26)
+
+
+### Bug Fixes
+
+* **a11y:** L3-0000 make $error-red meet WCAG AA contrast and run Storybook a11y tests in CI ([#953](https://github.com/PhillipsAuctionHouse/seldon/issues/953)) ([b2fbd89](https://github.com/PhillipsAuctionHouse/seldon/commit/b2fbd899ea52d8c3384ff2acca05c6cbd44c489b))
+
+## [1.283.3](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.283.2...v1.283.3) (2026-10-23)
+
+
+### Bug Fixes
+
+* **buttons:** L3-16243 fix UX of disabled link variant to remove gray button background ([#952](https://github.com/PhillipsAuctionHouse/seldon/issues/952)) ([53d9e16](https://github.com/PhillipsAuctionHouse/seldon/commit/53d9e1664ffe283415e6bd876928130b4a91b24a))
+
+## [1.283.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.283.1...v1.283.2) (2026-10-16)
+
+
+### Bug Fixes
+
+* **build:** L3-15283 remove bundled dependencies from dist and memoize SCSS var parsing ([#941](https://github.com/PhillipsAuctionHouse/seldon/issues/941)) ([4384e95](https://github.com/PhillipsAuctionHouse/seldon/commit/4384e95f2d77421be3ed44a753858de7552a6ff3))
+
+## [1.283.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.283.0...v1.283.1) (2026-10-09)
+
+
+### Bug Fixes
+
+* **buttons:** L3-15809 type untyped buttons so they do not submit forms ([#943](https://github.com/PhillipsAuctionHouse/seldon/issues/943)) ([74f8f1c](https://github.com/PhillipsAuctionHouse/seldon/commit/74f8f1ce505b2d18a8b7fd6e72c801eb2ac7dbd9))
+
+# [1.283.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.282.0...v1.283.0) (2026-10-01)
+
+
+### Features
+
+* **FiltersInline:** L3-13677 add mainFilterCount prop to override main filter badge ([#939](https://github.com/PhillipsAuctionHouse/seldon/issues/939)) ([e8078d4](https://github.com/PhillipsAuctionHouse/seldon/commit/e8078d42f327f7c0f5c4c918ffee360ea912229f))
+
+# [1.282.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.281.0...v1.282.0) (2026-09-28)
+
+
+### Features
+
+* **Saleroom:** L3-14964 Bid toast text wraps at narrow widths and sits off-center ([#937](https://github.com/PhillipsAuctionHouse/seldon/issues/937)) ([3c94262](https://github.com/PhillipsAuctionHouse/seldon/commit/3c94262e67c63e57f03f48606a073360043e51d3))
+
+# [1.281.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.280.2...v1.281.0) (2026-09-24)
+
+
+### Features
+
+* **FiltersInline:** L3-13677 keep filter count badge visible on mobile scroll row ([#936](https://github.com/PhillipsAuctionHouse/seldon/issues/936)) ([997e9b4](https://github.com/PhillipsAuctionHouse/seldon/commit/997e9b4c039ffc27732fe0e75a6fd43fc8d412d3))
+
+## [1.280.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.280.1...v1.280.2) (2026-09-21)
+
+
+### Bug Fixes
+
+* **SeldonImage:** L3-14570 fill width by default for square/portrait aspect ratios ([#935](https://github.com/PhillipsAuctionHouse/seldon/issues/935)) ([ae47bb8](https://github.com/PhillipsAuctionHouse/seldon/commit/ae47bb851619c59ce395bc4e180313bac3cefdd5))
+
+## [1.280.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.280.0...v1.280.1) (2026-09-08)
+
+
+### Bug Fixes
+
+* **Navigation,Subscribe:** L3-14334 stop double onClick and id override (L3-14335) ([#921](https://github.com/PhillipsAuctionHouse/seldon/issues/921)) ([c312a84](https://github.com/PhillipsAuctionHouse/seldon/commit/c312a84ce11f465d186a330019ec29a242d98930))
+
+# [1.280.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.279.2...v1.280.0) (2026-08-26)
+
+
+### Bug Fixes
+
+* **carousel:** L3-14387 fix CarouselDots infinite re-render loop ([#925](https://github.com/PhillipsAuctionHouse/seldon/issues/925)) ([93cd3ed](https://github.com/PhillipsAuctionHouse/seldon/commit/93cd3edda218aa6cac8e77b8e806f309cc824c24))
+
+
+### Features
+
+* **styles:** L3-14240 emit CSS from component JS and foundation ([#920](https://github.com/PhillipsAuctionHouse/seldon/issues/920)) ([12242bb](https://github.com/PhillipsAuctionHouse/seldon/commit/12242bb7ed764d6ba3f5f9b1a85bced90f40d7d2))
+
+## [1.279.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.279.1...v1.279.2) (2026-08-21)
+
+
+### Bug Fixes
+
+* **Subscribe:** PDD-712 add inputProps slot and widen element for forwardRef forms ([#915](https://github.com/PhillipsAuctionHouse/seldon/issues/915)) ([873f2ea](https://github.com/PhillipsAuctionHouse/seldon/commit/873f2ead97d7ad56623a69767b40f79dfd028741))
+
+## [1.279.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.279.0...v1.279.1) (2026-08-19)
+
+
+### Bug Fixes
+
+* **Navigation:** L3-13164 close mobile hamburger menu on nav link click ([#919](https://github.com/PhillipsAuctionHouse/seldon/issues/919)) ([33b230b](https://github.com/PhillipsAuctionHouse/seldon/commit/33b230b241b5a4a22b31bc72ca081e4c32e379ad))
+
+# [1.279.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.278.1...v1.279.0) (2026-08-12)
+
+
+### Features
+
+* **Toast:** L3-13929 add configurable toast viewport offset ([#917](https://github.com/PhillipsAuctionHouse/seldon/issues/917)) ([dfc9963](https://github.com/PhillipsAuctionHouse/seldon/commit/dfc99634c02d5282d00f329991985b137ace4c75))
+
+## [1.278.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.278.0...v1.278.1) (2026-07-31)
+
+
+### Bug Fixes
+
+* **Subscribe:** PDD-712 widen element prop type to accept form-like components ([#912](https://github.com/PhillipsAuctionHouse/seldon/issues/912)) ([a9f5813](https://github.com/PhillipsAuctionHouse/seldon/commit/a9f58138f7f334ac37c53c8635b19e3d85a7da22))
+
+# [1.278.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.277.0...v1.278.0) (2026-07-30)
+
+
+### Features
+
+* **component:** PDD-683 add slide to activate component ([#895](https://github.com/PhillipsAuctionHouse/seldon/issues/895)) ([bb7ab7f](https://github.com/PhillipsAuctionHouse/seldon/commit/bb7ab7f05f1110f61d68d3cc51e4416efbad0192))
+
+# [1.277.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.276.0...v1.277.0) (2026-07-27)
+
+
+### Features
+
+* **deps:** L3-0000 bundle remaining low-risk dependabot updates ([#909](https://github.com/PhillipsAuctionHouse/seldon/issues/909)) ([1551ea9](https://github.com/PhillipsAuctionHouse/seldon/commit/1551ea9d0fd1b005cf5fe9394364f418055cceb6))
+
 # [1.276.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.275.0...v1.276.0) (2026-07-27)
 
 

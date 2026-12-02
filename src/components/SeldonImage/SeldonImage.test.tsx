@@ -15,6 +15,15 @@ describe('SeldonImage', () => {
     expect(image).toHaveAttribute('src', 'test-image.jpg');
   });
 
+  it('renders fetchPriority as the fetchpriority attribute without React warnings', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<SeldonImage src="test-image.jpg" alt="" fetchPriority="high" />);
+
+    expect(screen.getByTestId('seldon-image-img')).toHaveAttribute('fetchpriority', 'high');
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
   it('applies aspect ratio class correctly', () => {
     const { container } = render(<SeldonImage src="test-image.jpg" alt="" aspectRatio={AspectRatio.Landscape} />);
     expect(container.firstChild).toHaveClass(`${px}-seldon-image--aspect-ratio-16-9`);
@@ -33,6 +42,18 @@ describe('SeldonImage', () => {
   it('does not apply an aspect ratio class when aspectRatio is None', () => {
     const { container } = render(<SeldonImage src="test-image.jpg" alt="" aspectRatio={AspectRatio.None} />);
     expect(container.firstChild).not.toHaveClass(`${px}-seldon-image--aspect-ratio-none`);
+  });
+
+  it('does not apply the constrain-to-height class by default', () => {
+    const { container } = render(<SeldonImage src="test-image.jpg" alt="" aspectRatio={AspectRatio.Square} />);
+    expect(container.firstChild).not.toHaveClass(`${px}-seldon-image--constrain-to-height`);
+  });
+
+  it('applies the constrain-to-height class when constrainToParentHeight is true', () => {
+    const { container } = render(
+      <SeldonImage src="test-image.jpg" alt="" aspectRatio={AspectRatio.Square} constrainToParentHeight />,
+    );
+    expect(container.firstChild).toHaveClass(`${px}-seldon-image--constrain-to-height`);
   });
 
   it('applies object fit class correctly', () => {

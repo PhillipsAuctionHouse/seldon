@@ -5,6 +5,7 @@ import classnames from 'classnames';
 import { AuthState } from './types';
 import { Text, TextVariants } from '../../components/Text';
 import { Icon } from '../../components/Icon';
+import './_userManagement.scss';
 
 export interface UserManagementProps extends ComponentProps<'div'> {
   /**
@@ -73,6 +74,7 @@ const UserManagement = forwardRef<HTMLDivElement, UserManagementProps>(
               </AccountDetailsComponent>
             ) : (
               <button
+                type="button"
                 aria-label={typeof loginLabel === 'string' ? loginLabel : 'Login'}
                 className={`${baseClassName}__login`}
                 onClick={onLogin}

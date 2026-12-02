@@ -14,6 +14,7 @@ import {
 } from './calendarLinks';
 import IconButton from '../IconButton/IconButton';
 import { ButtonVariants } from '../Button/types';
+import './_addToCalendar.scss';
 
 export interface AddToCalendarProps extends ComponentProps<'div'> {
   event: CalendarEvent;
@@ -70,7 +71,7 @@ const AddToCalendar = forwardRef<HTMLDivElement, AddToCalendarProps>(
                       {item.label}
                     </Component>
                   ) : (
-                    <button className={`${baseClassName}-atcb-item-link`}>
+                    <button type="button" className={`${baseClassName}-atcb-item-link`}>
                       <Text>{item.label}</Text>
                     </button>
                   )}

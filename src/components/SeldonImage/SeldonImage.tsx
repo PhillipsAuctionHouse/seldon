@@ -1,10 +1,30 @@
-import { ComponentProps, forwardRef, useRef, useState, useEffect, useCallback, memo } from 'react';
+import {
+  ComponentProps,
+  forwardRef,
+  useRef,
+  useState,
+  useEffect,
+  useCallback,
+  memo,
+  version as reactVersion,
+} from 'react';
 import classnames from 'classnames';
 
 import { getCommonProps } from '../../utils';
 import { Icon } from '../Icon';
 import { isImageValid } from './utils';
 import { AspectRatio } from './types';
+import './_seldonImage.scss';
+
+/**
+ * React 19 knows `fetchPriority` (and forwards it to the image preload it emits);
+ * React 18 only knows the lowercase attribute and warns on the camelCase prop.
+ * Both spellings reach the DOM as `fetchpriority`. Remove once every consumer
+ * is on React 19 (peer range is ^18 || ^19).
+ */
+const IS_REACT_19 = Number(reactVersion.split('.')[0]) >= 19;
+const fetchPriorityProps = (fetchPriority: SeldonImageProps['fetchPriority']) =>
+  IS_REACT_19 ? { fetchPriority } : { fetchpriority: fetchPriority };
 
 export interface SeldonImageProps extends ComponentProps<'div'> {
   /**
@@ -19,6 +39,13 @@ export interface SeldonImageProps extends ComponentProps<'div'> {
    * Whether the image has a blur background covering the background of the image container
    */
   hasBlurBackground?: boolean;
+  /**
+   * Whether the image should shrink to fit an ancestor's `max-height` instead of
+   * always filling the container's width. Only meaningful with a `1/1` or `3/4`
+   * `aspectRatio` inside a container that actually caps height (e.g. a capped-height
+   * card tile). Leave this `false` for the common case of a fluid-width grid tile.
+   */
+  constrainToParentHeight?: boolean;
   /**
    * The image to display.
    */
@@ -80,6 +107,7 @@ const SeldonImage = memo(
         aspectRatio = AspectRatio.None,
         objectFit = 'none',
         hasBlurBackground = false,
+        constrainToParentHeight = false,
         imageClassName,
         imageStyle,
         src,
@@ -98,6 +126,9 @@ const SeldonImage = memo(
       const imgRef = useRef<HTMLImageElement>(null);
 
       const [loadingState, setLoadingState] = useState<'loading' | 'loaded' | 'error'>(() => {
+        if (!src) {
+          return 'error';
+        }
         if (isServer) {
           return 'loading';
         }
@@ -123,6 +154,9 @@ const SeldonImage = memo(
       });
 
       const loadImage = useCallback(async () => {
+        if (!src) {
+          return;
+        }
         const isValid = await isImageValid({
           img: imgRef.current,
           src,
@@ -146,6 +180,7 @@ const SeldonImage = memo(
           ref={ref}
           className={classnames(baseClassName, className, {
             [`${baseClassName}--aspect-ratio-${aspectRatio.replace('/', '-')}`]: aspectRatio !== AspectRatio.None,
+            [`${baseClassName}--constrain-to-height`]: constrainToParentHeight,
             [`${baseClassName}--error-image`]: loadingState === 'error' || imageBlocked,
           })}
           role="img"
@@ -178,16 +213,14 @@ const SeldonImage = memo(
             })}
             id={src}
             style={imageStyle}
-            src={src}
+            src={src || undefined}
             srcSet={srcSet}
             sizes={sizes}
             alt={alt}
             data-testid={`${commonProps['data-testid']}-img`}
             ref={imgRef}
             loading={loading}
-            // @ts-expect-error - React throws error when this is passed as fetchPriority, so we need to disable the rule
-            // let it be known that this is a valid attribute [https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/fetchPriority]
-            fetchpriority={fetchPriority} // eslint-disable-line react/no-unknown-property
+            {...fetchPriorityProps(fetchPriority)}
             onLoad={() => {
               setLoadingState('loaded');
             }}

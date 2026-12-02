@@ -3,10 +3,15 @@ import { describe, it, expect } from 'vitest';
 import { ToastProvider } from './ToastContextProvider';
 import { useToastContext } from './useToastContext';
 import userEvent from '@testing-library/user-event';
+import { px } from '../../utils';
 
 const TestComponent = () => {
   const { addToast } = useToastContext();
-  return <button onClick={() => addToast({ title: 'Test Toast' })}>Add Toast</button>;
+  return (
+    <button type="button" onClick={() => addToast({ title: 'Test Toast' })}>
+      Add Toast
+    </button>
+  );
 };
 
 describe('ToastContextProvider', () => {
@@ -19,13 +24,31 @@ describe('ToastContextProvider', () => {
     expect(screen.getByRole('button')).toBeInTheDocument();
   });
 
+  it('applies offset to the toast viewport from the bottom-left corner', () => {
+    render(
+      <ToastProvider offset={{ x: 12, y: 24 }}>
+        <TestComponent />
+      </ToastProvider>,
+    );
+
+    const viewport = document.querySelector(`.${px}-toast-viewport`);
+    expect(viewport).toHaveStyle({ bottom: '24px', left: '12px' });
+  });
+
   it('uses fallback context methods when outside provider', async () => {
     const TestFallbackMethods = () => {
-      const { toasts, addToast, removeToast } = useToastContext();
+      const { toasts, addToast, removeToast, setOffset } = useToastContext();
       return (
         <div>
-          <button onClick={() => addToast({ title: 'Test' })}>Add Toast</button>
-          <button onClick={() => removeToast('123')}>Remove Toast</button>
+          <button type="button" onClick={() => addToast({ title: 'Test' })}>
+            Add Toast
+          </button>
+          <button type="button" onClick={() => removeToast('123')}>
+            Remove Toast
+          </button>
+          <button type="button" onClick={() => setOffset({ x: 8, y: 8 })}>
+            Set Offset
+          </button>
           <div data-testid="toast-count">{toasts.length}</div>
         </div>
       );
@@ -41,6 +64,8 @@ describe('ToastContextProvider', () => {
 
     await userEvent.click(screen.getByText('Remove Toast'));
     expect(screen.getByTestId('toast-count')).toHaveTextContent('0');
+
+    await userEvent.click(screen.getByText('Set Offset'));
 
     expect(consoleSpy).toHaveBeenCalledWith('useToastContext must be used within a ToastProvider');
     consoleSpy.mockRestore();
@@ -69,8 +94,12 @@ describe('ToastContextProvider', () => {
       const { toasts, addToast, removeToast } = useToastContext();
       return (
         <>
-          <button onClick={() => addToast({ title: 'Test Toast' })}>Add Toast</button>
-          <button onClick={() => toasts.length > 0 && removeToast(toasts[0].id)}>Remove Toast</button>
+          <button type="button" onClick={() => addToast({ title: 'Test Toast' })}>
+            Add Toast
+          </button>
+          <button type="button" onClick={() => toasts.length > 0 && removeToast(toasts[0].id)}>
+            Remove Toast
+          </button>
           <div data-testid="toast-count">{toasts.length}</div>
         </>
       );
@@ -94,8 +123,12 @@ describe('ToastContextProvider', () => {
       const { toasts, addToast } = useToastContext();
       return (
         <>
-          <button onClick={() => addToast({ title: 'Toast 1' })}>Add Toast 1</button>
-          <button onClick={() => addToast({ title: 'Toast 2' })}>Add Toast 2</button>
+          <button type="button" onClick={() => addToast({ title: 'Toast 1' })}>
+            Add Toast 1
+          </button>
+          <button type="button" onClick={() => addToast({ title: 'Toast 2' })}>
+            Add Toast 2
+          </button>
           <div data-testid="toast-count">{toasts.length}</div>
         </>
       );
@@ -119,7 +152,9 @@ describe('ToastContextProvider', () => {
       const { toasts, addToast } = useToastContext();
       return (
         <>
-          <button onClick={() => addToast({ title: 'To be closed', closeButtonLabel: closeLabel })}>Add Toast</button>
+          <button type="button" onClick={() => addToast({ title: 'To be closed', closeButtonLabel: closeLabel })}>
+            Add Toast
+          </button>
           <div data-testid="toast-count">{toasts.length}</div>
         </>
       );
