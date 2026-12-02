@@ -20,6 +20,10 @@ jobs:
     steps:
       - name: Checkout base branch (for PR template)
         uses: actions/checkout@v6
+        with:
+          # pull_request checks out the PR's merge commit by default, which
+          # would let a PR edit the template it's checked against.
+          ref: ${{ github.base_ref }}
 
       - name: Enforce PR body template
         env:
