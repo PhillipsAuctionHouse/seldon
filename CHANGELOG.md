@@ -1,3 +1,10 @@
+# [1.288.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.287.2...v1.288.0) (2026-12-02)
+
+
+### Features
+
+* **Icon:** L3-17086 add Copy and Copied icons ([#977](https://github.com/PhillipsAuctionHouse/seldon/issues/977)) ([1cddb75](https://github.com/PhillipsAuctionHouse/seldon/commit/1cddb750f1c507305549f955ec38c0cfe793c72b))
+
 ## [1.287.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.287.1...v1.287.2) (2026-12-02)
 
 
