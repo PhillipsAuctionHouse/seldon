@@ -1,4 +1,5 @@
 import type { Meta } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import Input, { InputProps } from './Input';
 import { useState } from 'react';
 import Button from '../Button/Button';
@@ -189,6 +190,30 @@ CheckboxInput.args = {
 
 CheckboxInput.argTypes = argTypes;
 
+// Inline boxes and radios sit flush with the heading above them, on the first line of a label that wraps.
+export const InlineChoicesWithLongLabels = () => (
+  <div style={{ width: 320, margin: '1rem', display: 'flex', flexDirection: 'column', gap: '.5rem' }}>
+    <Text variant={TextVariants.headingSmall}>Acknowledgements</Text>
+    <Input
+      id="long-checkbox"
+      type="checkbox"
+      inline
+      labelText="I confirm the account details above are mine and that I will send the wire from an account in my own name"
+    />
+    <Input id="short-checkbox" type="checkbox" inline labelText="Short label" />
+    <Text variant={TextVariants.headingSmall}>Collection</Text>
+    <Input
+      id="long-radio"
+      type="radio"
+      name="long-radios"
+      inline
+      defaultChecked
+      labelText="Collect from the saleroom during viewing hours, by appointment with client services"
+    />
+    <Input id="short-radio" type="radio" name="long-radios" inline labelText="Ship to me" />
+  </div>
+);
+
 export const RangeInput = ({ playgroundWidth, ...args }: StoryProps) => (
   <div style={{ width: playgroundWidth, margin: '1rem' }}>
     <Input key={args.defaultValue?.toString()} {...args} id="Input-1" />
@@ -358,3 +383,58 @@ Playground.args = {
 };
 
 Playground.argTypes = argTypes;
+
+export const Invalid = () => (
+  <div style={{ width: 300, margin: '1rem' }}>
+    <Input
+      id="Input-invalid"
+      labelText="Email"
+      defaultValue="not-an-email"
+      invalid
+      invalidText="Please enter a valid email."
+    />
+  </div>
+);
+
+/**
+ * Regression coverage for L3-16182: the focus outline is drawn over the field's own
+ * border, so a scrolling parent with no padding (modal and drawer bodies) can't clip it.
+ * Runs in a real browser (`npm run test-storybook`).
+ */
+export const InScrollingContainer = () => (
+  <div style={{ width: 300, height: 240, margin: '1rem', overflowY: 'auto', border: '1px dashed' }}>
+    <Input id="Input-scroll-text" labelText="Name" defaultValue="Text input" />
+    <Input id="Input-scroll-adornment" labelText="Price" inputAdornment="$" defaultValue="100" />
+    <Input
+      id="Input-scroll-invalid"
+      labelText="Email"
+      defaultValue="not-an-email"
+      invalid
+      invalidText="Please enter a valid email."
+    />
+  </div>
+);
+
+const expectFocusDrawnOverBorder = async (element: HTMLElement) => {
+  const { outlineStyle, outlineWidth, outlineOffset, outlineColor, borderTopColor } = getComputedStyle(element);
+  await expect(outlineStyle).toBe('solid');
+  await expect(parseFloat(outlineOffset) + parseFloat(outlineWidth)).toBeLessThanOrEqual(0);
+  await expect(outlineColor).toBe(borderTopColor);
+};
+
+InScrollingContainer.play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const canvas = within(canvasElement);
+
+  await userEvent.tab();
+  const textInput = canvas.getByLabelText('Name');
+  await expect(textInput).toHaveFocus();
+  await expectFocusDrawnOverBorder(textInput);
+
+  await userEvent.tab();
+  await expect(canvas.getByLabelText('Price')).toHaveFocus();
+  await expectFocusDrawnOverBorder(canvas.getByTestId('wrapper-Input-scroll-adornment'));
+
+  const invalidInput = canvas.getByLabelText('Email');
+  await userEvent.click(invalidInput);
+  await expectFocusDrawnOverBorder(invalidInput);
+};
