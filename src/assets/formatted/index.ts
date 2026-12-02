@@ -31,6 +31,8 @@ export { default as ChevronUp } from './ChevronUp';
 export { default as Clock } from './Clock';
 export { default as CloseX } from './CloseX';
 export { default as ConditionReport } from './ConditionReport';
+export { default as Copied } from './Copied';
+export { default as Copy } from './Copy';
 export { default as Delete } from './Delete';
 export { default as Download } from './Download';
 export { default as Edit } from './Edit';
