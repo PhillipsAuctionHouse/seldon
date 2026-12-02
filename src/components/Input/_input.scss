@@ -42,7 +42,7 @@
 
       &:focus-visible,
       &:focus-within {
-        @include focus-ring($border-radius: $radius-xs);
+        @include focus-ring($border-radius: $radius-xs, $outline-offset: -2px, $outline-color: $black-100);
       }
 
       .#{$px}-input__wrapper__input,
@@ -84,6 +84,12 @@
 
       &:focus-visible {
         @include focus-ring($border-radius: $radius-xs);
+      }
+
+      // Text fields match :focus-visible on mouse click too, so the outline sits over the
+      // border: it reads as a thicker border and overflow containers can't clip it.
+      &:not([type='checkbox'], [type='radio']):focus-visible {
+        @include focus-ring($border-radius: $radius-xs, $outline-offset: -2px, $outline-color: $black-100);
       }
 
       &:hover {
@@ -165,11 +171,15 @@
       .#{$px}-input__input,
       .#{$px}-input__wrapper {
         border: 1px solid $error-red;
-        box-shadow: inset 0 0 3px 3px $error-pink;
+      }
 
-        &:focus-within {
-          @include focus-ring($border-radius: $radius-xs, $outline-color: $error-red);
-        }
+      .#{$px}-input__input:focus-visible {
+        @include focus-ring($border-radius: $radius-xs, $outline-color: $error-red);
+      }
+
+      .#{$px}-input__input:not([type='checkbox'], [type='radio']):focus-visible,
+      .#{$px}-input__wrapper:focus-within {
+        @include focus-ring($border-radius: $radius-xs, $outline-offset: -2px, $outline-color: $error-red);
       }
 
       .#{$px}-input__wrapper .#{$px}-input__input {
@@ -212,9 +222,17 @@
       width: 16px;
     }
 
+    // The box sits on the label's first line and keeps its size, so a label that
+    // runs to several lines wraps beside the box instead of dropping under it.
     &.#{$px}-input--inline {
+      align-items: flex-start;
+      flex-wrap: nowrap;
+
       .#{$px}-input__input {
-        align-self: center;
+        align-self: flex-start;
+        flex-shrink: 0;
+        margin-bottom: 0;
+        margin-top: calc((#{$font-size-body-medium} * 1.4 - 16px) / 2);
       }
     }
   }
@@ -242,6 +260,12 @@
     justify-content: flex-end;
     position: relative;
     transition: padding 0.25s;
+
+    // The reserved validation line is a flex item too, and row-reverse would put
+    // it ahead of the box, insetting the box from the edge it should sit on.
+    .#{$px}-input__empty-validation {
+      display: none;
+    }
 
     &.#{$px}-input--invalid,
     &.#{$px}-input--warn {
