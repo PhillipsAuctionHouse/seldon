@@ -97,7 +97,8 @@
     }
 
     &:not(.#{$px}-button--link) {
-      &.#{$px}-button--primary {
+      // `:not(:disabled)` so disabled primary takes the grey text from `&:disabled`, not white on light grey
+      &.#{$px}-button--primary:not(:disabled) {
         color: $white-100;
       }
 
