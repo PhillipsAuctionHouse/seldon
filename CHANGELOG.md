@@ -1,3 +1,10 @@
+## [1.287.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.287.0...v1.287.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **Button:** L3-17088 give disabled primary buttons grey text instead of white on light grey ([#979](https://github.com/PhillipsAuctionHouse/seldon/issues/979)) ([d5fa17d](https://github.com/PhillipsAuctionHouse/seldon/commit/d5fa17dff827993f72fedae62c5a3386c6925993))
+
 # [1.287.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.286.2...v1.287.0) (2026-11-11)
 
 
