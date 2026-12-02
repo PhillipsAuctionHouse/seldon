@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { ToastProvider } from './ToastContextProvider';
 import Toast, { PrimitiveToastProps } from './Toast';
 import { ReactNode } from 'react';
+import { runCommonTests } from '../../utils/testUtils';
 
 interface ToastMockProps {
   children?: ReactNode;
@@ -20,14 +21,18 @@ interface ToastCloseProps extends ToastMockProps {
 // Mock Radix UI Toast components
 vi.mock('@radix-ui/react-toast', async () => {
   const actual = await vi.importActual('@radix-ui/react-toast');
-  return {
-    ...actual,
-
-    Root: ({ children, className, ...props }: React.ComponentPropsWithoutRef<'div'>) => (
-      <div className={className} data-testid="toast" {...props}>
+  const Root = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
+    ({ children, className, ...props }, ref) => (
+      <div className={className} data-testid="toast" {...props} ref={ref}>
         {children}
       </div>
     ),
+  );
+  Root.displayName = 'Root';
+  return {
+    ...actual,
+
+    Root,
     Title: ({ children }: ToastMockProps) => <div data-testid="toast-title">{children}</div>,
     Action: ({
       children,
@@ -86,9 +91,28 @@ const ToastWrapper = (props: Partial<PrimitiveToastProps>) => (
 );
 
 describe('Toast', () => {
+  runCommonTests(Toast, 'Toast', { title: 'Test Toast' });
+
   it('renders with title', async () => {
     render(<ToastWrapper title="Test Toast" />);
     expect(await screen.findByTestId('toast-title')).toHaveTextContent('Test Toast');
+  });
+
+  it('marks a failure with the error modifier so it reads as red, not as a confirmation', () => {
+    const { rerender } = render(<Toast title="Not saved" variant="error" />);
+    expect(screen.getByTestId('toast')).toHaveClass('seldon-toast--error');
+    rerender(<Toast title="Saved" />);
+    expect(screen.getByTestId('toast')).not.toHaveClass('seldon-toast--error');
+  });
+
+  // A failure toast's action (e.g. Refresh) must still be there when the user gets to it
+  it('keeps an error toast up until it is dismissed, unless a duration is given', () => {
+    const { rerender } = render(<Toast title="Not saved" variant="error" />);
+    expect(screen.getByTestId('toast')).toHaveAttribute('duration', 'Infinity');
+    rerender(<Toast title="Not saved" variant="error" duration={3000} />);
+    expect(screen.getByTestId('toast')).toHaveAttribute('duration', '3000');
+    rerender(<Toast title="Saved" />);
+    expect(screen.getByTestId('toast')).not.toHaveAttribute('duration');
   });
 
   it('renders with custom className', async () => {
@@ -134,6 +158,12 @@ describe('Toast', () => {
   it('renders with custom close button title', async () => {
     render(<ToastWrapper title="Test Toast" closeButtonLabel="Custom Close Label" />);
     expect(await screen.findByRole('button', { name: 'Custom Close Label' })).toBeInTheDocument();
+  });
+
+  it('omits the close button when hasCloseButton is false', async () => {
+    render(<ToastWrapper title="Test Toast" closeButtonLabel="Close" hasCloseButton={false} />);
+    expect(await screen.findByTestId('toast-title')).toHaveTextContent('Test Toast');
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
   });
 
   it('passes additional props to the root component', async () => {

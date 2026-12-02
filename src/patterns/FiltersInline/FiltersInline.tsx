@@ -24,6 +24,12 @@ export interface FiltersInlineProps extends BaseFilterProps {
   dropdownMenuTranslation?: DropdownMenuTranslation;
   /** Whether to hide the desktop sort button */
   hideDesktopSortButton?: boolean;
+  /**
+   * Overrides the count badge on the main filter button. By default the badge
+   * counts the active dimensions in `filters`; pass this when `filters` holds
+   * pending (unapplied) selections and the badge should reflect applied ones.
+   */
+  mainFilterCount?: number;
 }
 
 /**
@@ -49,11 +55,14 @@ const FiltersInline = React.forwardRef<HTMLDivElement, FiltersInlineProps>(
       mainFilterLabel,
       dropdownMenuTranslation,
       hideDesktopSortButton = true,
+      mainFilterCount,
       ...props
     },
     ref,
   ) => {
     const { className: baseClassName, ...commonProps } = getCommonProps({ id, ...props }, 'FiltersInline');
+    const latestFiltersListState = React.useRef(filtersListState);
+    latestFiltersListState.current = filtersListState;
 
     return (
       <div ref={ref} className={classnames(baseClassName, className)} {...commonProps} id={id}>
@@ -69,6 +78,7 @@ const FiltersInline = React.forwardRef<HTMLDivElement, FiltersInlineProps>(
           onClickClear={onClickClear}
           resultsCount={resultsCount}
           dropdownMenuTranslation={dropdownMenuTranslation}
+          mainFilterCount={mainFilterCount}
         />
         {/* Render the Sort pill last in the DOM so keyboard/reading order
             matches the visual order. Sort is kept first in the source array
@@ -88,6 +98,13 @@ const FiltersInline = React.forwardRef<HTMLDivElement, FiltersInlineProps>(
               buttonType={filter.buttonType as unknown as FilterButtonType}
               handleClick={setFiltersLabelListState}
               filtersListState={filtersListState}
+              onOpenChange={(open) => {
+                const next = latestFiltersListState.current?.map((selected, idx) =>
+                  idx === filterId ? open : selected,
+                );
+                latestFiltersListState.current = next;
+                if (next) setFiltersLabelListState?.(next);
+              }}
               filterId={filterId}
               filters={filters}
               onSelectFilter={onSelectFilter}

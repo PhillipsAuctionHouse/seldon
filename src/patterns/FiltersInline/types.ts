@@ -137,6 +137,8 @@ export interface FilterDropdownProps extends BaseFilterProps {
   handleClick?: (state: boolean[]) => void;
   /** List of states for the filter buttons */
   filtersListState?: boolean[];
+  /** Called when the desktop dropdown asks to open or close */
+  onOpenChange?: (open: boolean) => void;
   /** Index of the filter button in the filtersListState */
   index?: number;
   /** Optional aria-labels for accessibility on various filter button elements. */
@@ -147,6 +149,12 @@ export interface FilterDropdownProps extends BaseFilterProps {
   dropdownMenuTranslation?: DropdownMenuTranslation;
   /** Whether to hide the desktop sort button */
   hideDesktopSortButton?: boolean;
+  /**
+   * Overrides the count badge on the main filter button. By default the badge
+   * counts the active dimensions in `filters`; pass this when `filters` holds
+   * pending (unapplied) selections and the badge should reflect applied ones.
+   */
+  mainFilterCount?: number;
 }
 
 /**
