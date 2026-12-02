@@ -190,6 +190,30 @@ CheckboxInput.args = {
 
 CheckboxInput.argTypes = argTypes;
 
+// Inline boxes and radios sit flush with the heading above them, on the first line of a label that wraps.
+export const InlineChoicesWithLongLabels = () => (
+  <div style={{ width: 320, margin: '1rem', display: 'flex', flexDirection: 'column', gap: '.5rem' }}>
+    <Text variant={TextVariants.headingSmall}>Acknowledgements</Text>
+    <Input
+      id="long-checkbox"
+      type="checkbox"
+      inline
+      labelText="I confirm the account details above are mine and that I will send the wire from an account in my own name"
+    />
+    <Input id="short-checkbox" type="checkbox" inline labelText="Short label" />
+    <Text variant={TextVariants.headingSmall}>Collection</Text>
+    <Input
+      id="long-radio"
+      type="radio"
+      name="long-radios"
+      inline
+      defaultChecked
+      labelText="Collect from the saleroom during viewing hours, by appointment with client services"
+    />
+    <Input id="short-radio" type="radio" name="long-radios" inline labelText="Ship to me" />
+  </div>
+);
+
 export const RangeInput = ({ playgroundWidth, ...args }: StoryProps) => (
   <div style={{ width: playgroundWidth, margin: '1rem' }}>
     <Input key={args.defaultValue?.toString()} {...args} id="Input-1" />
