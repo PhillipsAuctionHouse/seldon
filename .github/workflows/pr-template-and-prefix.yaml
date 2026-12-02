@@ -19,6 +19,9 @@ permissions:
 jobs:
   check-body:
     runs-on: ubuntu-latest
+    # Dependabot's generated bodies can't follow the human template. Key on the
+    # PR author, not github.actor, so a human editing the PR doesn't re-arm it.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     steps:
       - name: Checkout base branch (for PR template)
         uses: actions/checkout@v6
