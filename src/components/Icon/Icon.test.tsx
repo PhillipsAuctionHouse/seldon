@@ -15,6 +15,17 @@ describe('Icon', () => {
     expect(getByTestId('icon-calendar')).toBeInTheDocument();
   });
 
+  it('should render Copy and Copied by name, so a copy button can swap one for the other', () => {
+    const { getByTestId } = render(
+      <>
+        <Icon icon="Copy" />
+        <Icon icon="Copied" />
+      </>,
+    );
+    expect(getByTestId('icon-copy')).toBeInTheDocument();
+    expect(getByTestId('icon-copied')).toBeInTheDocument();
+  });
+
   it('should apply correct height and width styles based on props', () => {
     const { getByTestId } = render(<Icon icon="Account" height={32} width={32} color="$black-100" />);
     const icon = getByTestId('icon-account');
