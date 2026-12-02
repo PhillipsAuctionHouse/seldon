@@ -1,3 +1,10 @@
+## [1.287.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.287.1...v1.287.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **Input:** L3-17087 put inline checkboxes and radios flush with their column and on the first line of a long label ([#978](https://github.com/PhillipsAuctionHouse/seldon/issues/978)) ([873b2c2](https://github.com/PhillipsAuctionHouse/seldon/commit/873b2c2f7fdbc27f6ecf9f5ccc2d902d87827067))
+
 ## [1.287.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.287.0...v1.287.1) (2026-12-02)
 
 
