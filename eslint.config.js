@@ -83,6 +83,19 @@ export default tseslint.config(
         },
       ],
       'require-await': 'warn',
+      // Bare specifiers stay external in dist, so a root import here makes every consumer
+      // load all of date-fns (and date-fns-tz's root pulls the date-fns root in with it).
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: ['date-fns', 'date-fns/locale', 'date-fns-tz'].map((name) => ({
+            name,
+            allowTypeImports: true,
+            message:
+              "Import from a subpath instead, e.g. 'date-fns/format', 'date-fns/locale/en-US' or 'date-fns-tz/toZonedTime'.",
+          })),
+        },
+      ],
       '@typescript-eslint/no-floating-promises': 'error',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': [
@@ -104,6 +117,8 @@ export default tseslint.config(
     files: ['**/*.stories.tsx', '**/*.test.tsx', '**/*.test.ts'],
     rules: {
       'local-rules/no-deprecated-text-variants': 'off',
+      // Tests and stories are not published, so the date-fns root imports cost consumers nothing.
+      '@typescript-eslint/no-restricted-imports': 'off',
     },
   },
 );
