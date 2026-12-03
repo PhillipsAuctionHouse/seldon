@@ -1,3 +1,10 @@
+## [1.288.4](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.3...v1.288.4) (2026-12-03)
+
+
+### Performance Improvements
+
+* **imports:** L3-17136 import date-fns by subpath instead of the barrels ([#987](https://github.com/PhillipsAuctionHouse/seldon/issues/987)) ([a14d0d5](https://github.com/PhillipsAuctionHouse/seldon/commit/a14d0d531e1f0b7afface44331330e8efdd7ba68))
+
 ## [1.288.3](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.2...v1.288.3) (2026-12-03)
 
 
