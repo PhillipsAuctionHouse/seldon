@@ -114,7 +114,6 @@ export * from './components/ProgressIndicator';
 
 export { default as Footer, type FooterProps } from './site-furniture/Footer/Footer';
 export { default as Header, type HeaderProps } from './site-furniture/Header/Header';
-export * from './types/commonTypes';
 
 // utils
 export * from './components/AddToCalendar';

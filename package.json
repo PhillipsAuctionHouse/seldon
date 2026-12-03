@@ -20,6 +20,12 @@
       "require": "./dist/index.cjs",
       "default": "./dist/index.js"
     },
+    "./types": {
+      "types": "./dist/types/commonTypes.d.ts",
+      "import": "./dist/types/commonTypes.js",
+      "require": "./dist/types/commonTypes.cjs",
+      "default": "./dist/types/commonTypes.js"
+    },
     "./dist/": {
       "import": "./dist/"
     }
