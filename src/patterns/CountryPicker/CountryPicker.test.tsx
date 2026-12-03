@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import Modal from '../../components/Modal/Modal';
 import CountryPicker from './CountryPicker';
 import { Country, toConfig } from './types';
 import { ComponentProps, useState } from 'react';
@@ -32,6 +33,48 @@ describe('CountryPicker Component', () => {
   it('displays an error message if hasTriggerError is true', () => {
     render(<CountryPicker {...defaultProps} hasTriggerError={true} triggerErrorMsg="Error occurred" />);
     expect(screen.getByText('Error occurred')).toBeInTheDocument();
+  });
+
+  // A keyboard or screen-reader user must land in the search field on open and
+  // back on the field they came from on close, or they lose their place in the form
+  describe('focus', () => {
+    it('moves to the search field on open and back to the trigger on Escape', async () => {
+      render(<CountryPicker {...defaultProps} />);
+      const triggerButton = screen.getByRole('button', { name: 'Select Country' });
+      await userEvent.click(triggerButton);
+      expect(await screen.findByRole('searchbox')).toHaveFocus();
+
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(triggerButton).toHaveFocus());
+    });
+
+    it('returns to the trigger after a country is selected', async () => {
+      render(<CountryPicker {...defaultProps} {...toConfig(false, 'Hong Kong', vi.fn())} />);
+      const triggerButton = screen.getByRole('button', { name: 'Select Country' });
+      await userEvent.click(triggerButton);
+      await userEvent.click(await screen.findByRole('button', { name: 'Select' }));
+
+      await waitFor(() => expect(triggerButton).toHaveFocus());
+    });
+
+    // The address form opens the picker from inside another Modal, whose focus
+    // trap is still active while the picker mounts
+    it('moves to the search field and back when opened from inside another modal', async () => {
+      render(
+        <Modal isOpen title="New Shipping Address">
+          <input aria-label="Label" />
+          <CountryPicker {...defaultProps} />
+        </Modal>,
+      );
+      const triggerButton = screen.getByRole('button', { name: 'Select Country' });
+      await userEvent.click(triggerButton);
+      expect(await screen.findByRole('searchbox')).toHaveFocus();
+
+      // Escape closes only the picker, the topmost modal
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(triggerButton).toHaveFocus());
+      expect(screen.getByRole('dialog', { name: 'New Shipping Address' })).toBeInTheDocument();
+    });
   });
 
   type Value = ComponentProps<typeof CountryPicker>['value'];
