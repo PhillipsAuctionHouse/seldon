@@ -1,3 +1,10 @@
+## [1.288.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.1...v1.288.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump postcss-selector-parser from 6.1.1 to 6.1.5 ([#958](https://github.com/PhillipsAuctionHouse/seldon/issues/958)) ([a2dc8a5](https://github.com/PhillipsAuctionHouse/seldon/commit/a2dc8a5e0ba92ee10490d15824b61dc53cd9bb1d))
+
 ## [1.288.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.0...v1.288.1) (2026-12-03)
 
 
