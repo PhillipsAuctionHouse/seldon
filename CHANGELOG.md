@@ -1,3 +1,10 @@
+## [1.288.3](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.2...v1.288.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump nanoid from 3.3.16 to 3.3.20 ([#980](https://github.com/PhillipsAuctionHouse/seldon/issues/980)) ([e8b677d](https://github.com/PhillipsAuctionHouse/seldon/commit/e8b677da9e6f963fd62edab1a6ed06a9b90b6470))
+
 ## [1.288.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.1...v1.288.2) (2026-12-03)
 
 
