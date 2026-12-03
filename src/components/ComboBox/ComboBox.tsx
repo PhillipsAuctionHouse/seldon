@@ -197,6 +197,18 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
     return selectedOption ? selectedOption.displayValue || memoizedGetOptionLabel(selectedOption) : '';
   }, [selectedOption, memoizedGetOptionLabel]);
 
+  // The option the arrow keys are on, which Enter picks. Left to itself cmdk starts on the first option,
+  // so Enter on a list that was only opened would replace the selected option with the first one.
+  // Set while rendering, not in an effect, so the list never mounts with the first option highlighted.
+  const [highlightedValue, setHighlightedValue] = useState('');
+  const [wasOpen, setWasOpen] = useState(false);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setHighlightedValue(selectedOption?.value ?? '');
+    }
+  }
+
   // Keep the input text in step when the parent changes a controlled value, so a later commit
   // (outside click, Tab, Escape) doesn't re-select the old text and undo the parent's change.
   useEffect(() => {
@@ -445,6 +457,8 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
 
         <Command
           loop
+          value={highlightedValue}
+          onValueChange={setHighlightedValue}
           onKeyDown={(e) => {
             setTimeout(() => {
               if (e.key === 'Escape') {

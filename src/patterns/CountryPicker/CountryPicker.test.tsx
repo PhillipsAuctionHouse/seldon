@@ -179,12 +179,43 @@ describe('CountryPicker Component', () => {
       await userEvent.click(getField());
       await screen.findByRole('option', { name: 'Hong Kong' });
 
-      // The first option starts highlighted, so one ArrowDown lands on the second
+      // With no country picked the first option starts highlighted, so one ArrowDown lands on the second
       await userEvent.keyboard('{ArrowDown}{Enter}');
 
       expect(onChange).toHaveBeenCalledWith('United Kingdom');
       expect(getField()).toHaveFocus();
     });
+
+    // Tabbing into the field opens the list, and Enter picks the highlighted option. With a country
+    // already saved, the list must open on that country, or Tab then Enter would replace it with the
+    // first one listed (United States) and the form would post a country the user never chose.
+    it.each([
+      ['country', false, 'United Kingdom', 'United Kingdom', 'Hong Kong'],
+      ['phone', true, 'United Kingdom +44', 'GB', 'HK'],
+    ])(
+      '%s mode: the list opens on the picked country, so Enter keeps it and the arrow keys start from it',
+      async (_, isPhone, pickedOptionName, pickedValue, nextValue) => {
+        const onChange = vi.fn();
+        const config = isPhone ? toConfig(true, 'GB', vi.fn()) : toConfig(false, 'United Kingdom', vi.fn());
+        render(<StatefulCountryPicker {...comboBoxProps} {...config} onChange={onChange} />);
+
+        await userEvent.tab();
+        // findByRole fails on more than one match: exactly one option is highlighted
+        expect(await screen.findByRole('option', { selected: true })).toHaveAccessibleName(pickedOptionName);
+        await userEvent.keyboard('{Enter}');
+
+        await waitFor(() => expect(screen.queryByRole('option')).not.toBeInTheDocument());
+        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue(pickedValue);
+
+        // The first ArrowDown opens the list again, the second moves one option down from the picked country
+        await userEvent.keyboard('{ArrowDown}');
+        await screen.findByRole('option', { selected: true });
+        await userEvent.keyboard('{ArrowDown}{Enter}');
+
+        expect(onChange).toHaveBeenCalledWith(nextValue);
+      },
+    );
 
     it('Escape closes the list and keeps the picked country', async () => {
       const onChange = vi.fn();

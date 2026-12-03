@@ -368,6 +368,58 @@ describe('ComboBox', () => {
     });
   });
 
+  // Enter picks the highlighted option. If the list opened on the first option, Tab into the field
+  // then Enter would silently replace the selected option with the first one.
+  describe('highlighted option when a value is selected', () => {
+    const getHighlighted = () => screen.findByRole('option', { selected: true });
+
+    it('opens on the selected option, so Enter keeps the value', async () => {
+      const onChange = vi.fn();
+      render(<ComboBox {...defaultProps} value="cherry" onChange={onChange} />);
+
+      await userEvent.tab();
+      expect(await getHighlighted()).toHaveTextContent('Cherry');
+      await userEvent.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith('cherry', expect.objectContaining({ value: 'cherry' }));
+    });
+
+    it('moves from the selected option with the arrow keys', async () => {
+      const onChange = vi.fn();
+      render(<ComboBox {...defaultProps} value="cherry" onChange={onChange} />);
+
+      await userEvent.tab();
+      await getHighlighted();
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith('date', expect.objectContaining({ value: 'date' }));
+    });
+
+    it('goes back to the selected option when the list is opened again', async () => {
+      render(<ComboBox {...defaultProps} value="cherry" />);
+
+      await userEvent.tab();
+      await getHighlighted();
+      await userEvent.keyboard('{ArrowDown}');
+      expect(await getHighlighted()).toHaveTextContent('Date');
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('option')).not.toBeInTheDocument());
+      await userEvent.keyboard('{ArrowDown}');
+
+      expect(await getHighlighted()).toHaveTextContent('Cherry');
+    });
+
+    it('still starts on the first match once the user types', async () => {
+      render(<ComboBox {...defaultProps} value="cherry" />);
+
+      await userEvent.clear(screen.getByTestId('fruit-selector-input'));
+      await userEvent.type(screen.getByTestId('fruit-selector-input'), 'e');
+
+      expect(await getHighlighted()).toHaveTextContent('Apple');
+    });
+  });
+
   it('allows custom option rendering', async () => {
     const renderOption = (option: ComboBoxOption) => (
       <div data-testid={`custom-option-${option.value}`}>Custom: {option.label}</div>
