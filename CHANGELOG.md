@@ -1,3 +1,10 @@
+## [1.288.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.0...v1.288.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump svgo from 3.3.4 to 3.3.5 ([#930](https://github.com/PhillipsAuctionHouse/seldon/issues/930)) ([e56bf60](https://github.com/PhillipsAuctionHouse/seldon/commit/e56bf60858e878065e34ccdc4e6bee97a55d4d31))
+
 # [1.288.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.287.2...v1.288.0) (2026-12-02)
 
 
