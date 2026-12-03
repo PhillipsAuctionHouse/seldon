@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useState } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ComboBox, { type ComboBoxProps } from './ComboBox';
 import { ComboBoxOption } from './types';
@@ -868,6 +868,34 @@ describe('ComboBox', () => {
       await userEvent.keyboard('a');
 
       expect(input).toHaveValue('bana');
+    });
+
+    // Some browsers hold a press on selected text as a possible drag and put the caret there on release,
+    // after the click event, which gave "+4fra4" on a second click. jsdom has no such step, so this checks
+    // the press is cancelled: fireEvent returns false when the handler called preventDefault.
+    it('cancels the press of a second click on the focused field, so the browser cannot collapse the selection', async () => {
+      render(<ComboBox {...defaultProps} value="apple" onChange={vi.fn()} selectTextOnClick />);
+      const input = screen.getByTestId('fruit-selector-input');
+
+      await userEvent.click(input);
+      expect(fireEvent.mouseDown(input)).toBe(false);
+
+      await userEvent.click(input);
+      await userEvent.keyboard('ban');
+      expect(input).toHaveValue('ban');
+    });
+
+    it('lets the press through when the field has no focus yet or the user is editing the text', async () => {
+      render(<ComboBox {...defaultProps} value="apple" onChange={vi.fn()} selectTextOnClick />);
+      const input = screen.getByTestId('fruit-selector-input');
+
+      // The first press has to give the field focus
+      expect(fireEvent.mouseDown(input)).toBe(true);
+
+      await userEvent.click(input);
+      await userEvent.keyboard('ban');
+      // The press places the caret in the typed text
+      expect(fireEvent.mouseDown(input)).toBe(true);
     });
 
     it('is off by default: typing after a click adds to the text', async () => {

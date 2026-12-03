@@ -72,4 +72,25 @@ for (const { mode, story, field, picked, option } of [
     await doc.getByRole('option', { name: option }).click();
     await expect(input).toHaveValue(mode === 'phone' ? '+33' : 'France');
   });
+
+  // The field keeps focus and its selected text after Escape, so the second press lands on a selection.
+  // Chromium 147 collapsed that to a caret after the click event ("+4fra4"); Chromium 158 does not, so on a
+  // newer browser this passes with or without the fix and the ComboBox unit test is what holds it.
+  test(`typing after a click on the focused field replaces the picked value, ${mode} mode`, async ({ page }) => {
+    await page.goto(`/?path=/story/patterns-countrypicker--${story}`);
+    const doc = page.frameLocator('main iframe').first();
+    const input = doc.getByTestId(field);
+
+    await input.click();
+    await expect(doc.getByRole('option', { name: 'Hong Kong' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(doc.getByRole('option')).toHaveCount(0);
+
+    await input.click();
+    await expect(doc.getByRole('option', { name: 'Hong Kong' })).toBeVisible();
+    await page.keyboard.type('fra');
+
+    await expect(input).toHaveValue('fra');
+    await expect(doc.getByRole('option', { name: option })).toBeVisible();
+  });
 }

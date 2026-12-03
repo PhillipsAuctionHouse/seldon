@@ -370,6 +370,10 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
     return inputValue;
   }, [isValueControlled, inputValue, externalValue, previousExternalValue, selectedOption, selectedOptionDisplayValue]);
 
+  // Only while the field shows its selected option: text the user is editing keeps the caret a click gives it
+  const selectsTextOnClick =
+    selectTextOnClick && selectedOption !== null && inputDisplayValue === selectedOptionDisplayValue;
+
   /**
    * Triggered when changing inputText but leaving the field without selecting a new value should reset to the previous selected option
    */
@@ -504,6 +508,14 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                       handleOpen(true);
                     }
                   }}
+                  onMouseDown={(e) => {
+                    // A press on text that is already selected (a second click on the focused field) is held
+                    // by some browsers as a possible drag and collapsed to a caret on release, after the click
+                    // event, which would undo the select() below. Cancelling the press leaves the text alone.
+                    if (selectsTextOnClick && document.activeElement === e.currentTarget) {
+                      e.preventDefault();
+                    }
+                  }}
                   onClick={(e) => {
                     handleOpen(true);
                     e.preventDefault();
@@ -511,7 +523,7 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                     e.currentTarget.focus();
                     // On the click, not on focus: a browser puts the caret where the pointer went down after
                     // the focus event. Text the user is editing is left alone, so a click can still place the caret.
-                    if (selectTextOnClick && selectedOption && inputDisplayValue === selectedOptionDisplayValue) {
+                    if (selectsTextOnClick) {
                       e.currentTarget.select();
                     }
                   }}
