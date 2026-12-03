@@ -112,6 +112,19 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Published as `@phillips/seldon/types`; consumers import it to avoid loading the library.
+    files: ['src/types/commonTypes.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ImportDeclaration, ExportAllDeclaration, ExportNamedDeclaration[source]',
+          message: 'src/types/commonTypes.ts is published as @phillips/seldon/types and must not import anything.',
+        },
+      ],
+    },
+  },
   storybook.configs['flat/recommended'],
   {
     files: ['**/*.stories.tsx', '**/*.test.tsx', '**/*.test.ts'],
