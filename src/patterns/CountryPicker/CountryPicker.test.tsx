@@ -214,6 +214,26 @@ describe('CountryPicker Component', () => {
       expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue('France');
     });
 
+    // Two letters typed to search are also some country's code ("ge" is Georgia). Leaving the field
+    // then must not post that country as the phone's country.
+    it.each([
+      ['Escape', () => userEvent.keyboard('{Escape}')],
+      ['Tab', () => userEvent.tab()],
+    ])('phone mode: %s after typing two letters of a search keeps the picked country', async (_, leaveField) => {
+      const onChange = vi.fn();
+      render(<StatefulCountryPicker {...comboBoxProps} {...toConfig(true, 'GB', vi.fn())} onChange={onChange} />);
+      await userEvent.clear(getField());
+      await userEvent.type(getField(), 'ge');
+      expect(await screen.findByRole('option', { name: 'Germany +49' })).toBeInTheDocument();
+
+      await leaveField();
+
+      await waitFor(() => expect(screen.queryByRole('option')).not.toBeInTheDocument());
+      expect(onChange).not.toHaveBeenCalled();
+      expect(getField()).toHaveValue('+44');
+      expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue('GB');
+    });
+
     it('shows the error message', () => {
       render(<CountryPicker {...comboBoxProps} hasTriggerError triggerErrorMsg="Please select a country." />);
       expect(screen.getByText('Please select a country.')).toBeInTheDocument();

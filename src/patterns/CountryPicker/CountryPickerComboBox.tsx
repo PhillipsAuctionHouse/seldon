@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import classNames from 'classnames';
 import ComboBox from '../../components/ComboBox/ComboBox';
 import { ComboBoxOption } from '../../components/ComboBox/types';
+import { countries } from './constants';
 import { CommonProps, Country } from './types';
 import { getOrderedCountries, getSafeCountryCallingCode } from './utils';
 import './_countryPickerComboBox.scss';
@@ -58,15 +59,16 @@ const CountryPickerComboBox = ({
 }: CountryPickerComboBoxProps) => {
   const { isPhone, value } = variantConfig;
 
-  // The option value is what the picker reports: the country code in phone mode, the name otherwise
-  const [options, countryByValue] = useMemo(() => {
-    const countryByValue = new Map<string, Country>();
+  // The option value is the country name in both modes. ComboBox selects an option when the typed text
+  // equals its value and the field is left, so a country code as the value would turn two letters typed
+  // to search ("ge") into a pick (Georgia).
+  const [options, countryByName] = useMemo(() => {
+    const countryByName = new Map<string, Country>();
     const options = getOrderedCountries().flatMap((group, groupIndex) =>
       group.map((country): ComboBoxOption => {
-        const optionValue = isPhone ? country.code : country.name;
-        countryByValue.set(optionValue, country);
+        countryByName.set(country.name, country);
         return {
-          value: optionValue,
+          value: country.name,
           label: country.name,
           // Phone mode shows the dial code in the field once a country is picked
           displayValue: isPhone ? `+${getSafeCountryCallingCode(country.code)}` : undefined,
@@ -75,10 +77,13 @@ const CountryPickerComboBox = ({
         };
       }),
     );
-    return [options, countryByValue];
+    return [options, countryByName];
   }, [isPhone]);
 
-  const selectedCountry = value ? countryByValue.get(value) : undefined;
+  // The picker's own value is the country code in phone mode and the name otherwise
+  const selectedCountry = isPhone
+    ? countries.find((country) => country.code === value)
+    : countryByName.get(value ?? '');
 
   return (
     <ComboBox
@@ -93,17 +98,17 @@ const CountryPickerComboBox = ({
       ariaLabelContent={listLabel}
       options={options}
       // An empty string keeps the ComboBox controlled while no country is picked
-      value={value ?? ''}
+      value={selectedCountry?.name ?? ''}
       onChange={(_, option) => {
         // Typed text that matches no country, or a cleared field, leaves the picked country as it is.
         // ComboBox also re-selects the current option when the field is left, which is not a change.
-        const country = option ? countryByValue.get(option.value) : undefined;
-        if (!country || option?.value === value) return;
+        const country = countryByName.get(option?.value ?? '');
+        if (!country || country.code === selectedCountry?.code) return;
         if (variantConfig.isPhone) variantConfig.onChange(country.code);
         else variantConfig.onChange(country.name);
       }}
       renderOption={(option) => {
-        const country = countryByValue.get(option.value);
+        const country = countryByName.get(option.value);
         if (!country) return option.label;
         return (
           <span className={`${baseClassName}__combobox-option`}>
