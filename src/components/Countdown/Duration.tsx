@@ -1,4 +1,5 @@
-import { Duration as DurationValue, DurationUnit, formatDuration, Locale } from 'date-fns';
+import type { Duration as DurationValue, DurationUnit, Locale } from 'date-fns';
+import { formatDuration } from 'date-fns/formatDuration';
 import { px } from '../../utils';
 import { Text, TextVariants } from '../Text';
 import './_duration.scss';

@@ -1,6 +1,8 @@
 import type { CalendarEvent } from './types';
 import * as ics from 'ics';
-import { format, addHours, isValid } from 'date-fns';
+import { addHours } from 'date-fns/addHours';
+import { format } from 'date-fns/format';
+import { isValid } from 'date-fns/isValid';
 import { toZonedTime } from 'date-fns-tz';
 
 const CALENDAR_BASE_URL = {
