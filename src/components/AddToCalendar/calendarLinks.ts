@@ -3,7 +3,7 @@ import * as ics from 'ics';
 import { addHours } from 'date-fns/addHours';
 import { format } from 'date-fns/format';
 import { isValid } from 'date-fns/isValid';
-import { toZonedTime } from 'date-fns-tz';
+import { toZonedTime } from 'date-fns-tz/toZonedTime';
 
 const CALENDAR_BASE_URL = {
   google: 'https://calendar.google.com/calendar/u/0/r/eventedit',
