@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import CountryPicker from './CountryPicker';
-import { Country, toConfig } from './types';
+import { Country, CountryPickerVariants, toConfig } from './types';
 import { ComponentProps, useState } from 'react';
 
 describe('CountryPicker Component', () => {
@@ -88,5 +88,132 @@ describe('CountryPicker Component', () => {
 
   it('opens phone-mode modal, selects an option, confirms selection, and updates value', async () => {
     await selectCountryAndConfirm({ ...defaultProps, ...toConfig(true, undefined, vi.fn()) }, 'Hong Kong', 'HK');
+  });
+
+  // The combobox variant exists for pickers that already sit inside a modal, where opening the
+  // "Select a Country" modal would stack a second dialog on top of the first (L3-16896).
+  describe('combobox variant', () => {
+    const comboBoxProps = { ...defaultProps, variant: CountryPickerVariants.combobox };
+    const getField = () => screen.getByTestId('country-picker-value-input');
+    const getOptionNames = () => screen.getAllByRole('option').map((option) => option.textContent);
+
+    it('shows a text field in place of the trigger button and never opens a dialog', async () => {
+      render(<StatefulCountryPicker {...comboBoxProps} {...toConfig(false, 'France', vi.fn())} />);
+
+      expect(screen.queryByTestId('country-picker-trigger')).not.toBeInTheDocument();
+      expect(getField()).toHaveValue('France');
+      expect(screen.getByAltText('France flag')).toBeInTheDocument();
+
+      await userEvent.click(getField());
+
+      expect(await screen.findByRole('option', { name: 'Hong Kong' })).toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('lists the prioritized countries first, in the modal picker order, then a divider, then the rest by name', async () => {
+      render(<StatefulCountryPicker {...comboBoxProps} />);
+      await userEvent.click(getField());
+      await screen.findByRole('option', { name: 'Hong Kong' });
+
+      expect(getOptionNames().slice(0, 6)).toEqual([
+        'United States',
+        'United Kingdom',
+        'Hong Kong',
+        'Switzerland',
+        'Afghanistan',
+        'Åland Islands',
+      ]);
+      // One divider, straight after the last prioritized country, and no country listed twice
+      const separator = screen.getByRole('separator');
+      expect(separator.previousElementSibling).toHaveTextContent('Switzerland');
+      expect(separator.nextElementSibling).toHaveTextContent('Afghanistan');
+      expect(screen.getAllByRole('option', { name: 'United States' })).toHaveLength(1);
+    });
+
+    it('filters the list as the user types', async () => {
+      render(<StatefulCountryPicker {...comboBoxProps} />);
+      await userEvent.type(getField(), 'fra');
+
+      expect(await screen.findByRole('option', { name: 'France' })).toBeInTheDocument();
+      expect(getOptionNames()).toEqual(['France']);
+    });
+
+    it('country mode: picking an option reports the country name and fills the field and the hidden input', async () => {
+      const onChange = vi.fn();
+      render(<StatefulCountryPicker {...comboBoxProps} {...toConfig(false, undefined, vi.fn())} onChange={onChange} />);
+      await userEvent.click(getField());
+      await userEvent.click(await screen.findByRole('option', { name: 'Hong Kong' }));
+
+      expect(onChange).toHaveBeenCalledWith('Hong Kong');
+      expect(getField()).toHaveValue('Hong Kong');
+      expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue('Hong Kong');
+      expect(screen.queryByRole('option')).not.toBeInTheDocument();
+    });
+
+    it('phone mode: options show the dial code, and picking one reports the country code and shows the dial code', async () => {
+      const onChange = vi.fn();
+      render(<StatefulCountryPicker {...comboBoxProps} {...toConfig(true, undefined, vi.fn())} onChange={onChange} />);
+      await userEvent.click(getField());
+      await userEvent.click(await screen.findByRole('option', { name: 'Hong Kong +852' }));
+
+      expect(onChange).toHaveBeenCalledWith('HK');
+      expect(getField()).toHaveValue('+852');
+      expect(screen.getByAltText('Hong Kong flag')).toBeInTheDocument();
+      expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue('HK');
+    });
+
+    it('phone mode: finds a country by its dial code', async () => {
+      render(<StatefulCountryPicker {...comboBoxProps} {...toConfig(true, undefined, vi.fn())} />);
+      await userEvent.type(getField(), '+852');
+
+      expect(await screen.findByRole('option', { name: 'Hong Kong +852' })).toBeInTheDocument();
+      expect(screen.getAllByRole('option')).toHaveLength(1);
+    });
+
+    it('selects with the arrow keys and Enter', async () => {
+      const onChange = vi.fn();
+      render(<StatefulCountryPicker {...comboBoxProps} onChange={onChange} />);
+      await userEvent.click(getField());
+      await screen.findByRole('option', { name: 'Hong Kong' });
+
+      // The first option starts highlighted, so one ArrowDown lands on the second
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith('United Kingdom');
+      expect(getField()).toHaveFocus();
+    });
+
+    it('Escape closes the list and keeps the picked country', async () => {
+      const onChange = vi.fn();
+      render(<StatefulCountryPicker {...comboBoxProps} {...toConfig(false, 'France', vi.fn())} onChange={onChange} />);
+      await userEvent.click(getField());
+      await screen.findByRole('option', { name: 'Hong Kong' });
+
+      await userEvent.keyboard('{ArrowDown}{Escape}');
+
+      await waitFor(() => expect(screen.queryByRole('option')).not.toBeInTheDocument());
+      expect(onChange).not.toHaveBeenCalled();
+      expect(getField()).toHaveValue('France');
+      expect(getField()).toHaveFocus();
+      expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue('France');
+    });
+
+    // The form value is always a real country: text that matches none must not reach onChange
+    it('keeps the picked country when the typed text matches no country', async () => {
+      const onChange = vi.fn();
+      render(<StatefulCountryPicker {...comboBoxProps} {...toConfig(false, 'France', vi.fn())} onChange={onChange} />);
+      await userEvent.clear(getField());
+      await userEvent.type(getField(), 'Atlantis');
+      await userEvent.tab();
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(getField()).toHaveValue('France');
+      expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue('France');
+    });
+
+    it('shows the error message', () => {
+      render(<CountryPicker {...comboBoxProps} hasTriggerError triggerErrorMsg="Please select a country." />);
+      expect(screen.getByText('Please select a country.')).toBeInTheDocument();
+    });
   });
 });

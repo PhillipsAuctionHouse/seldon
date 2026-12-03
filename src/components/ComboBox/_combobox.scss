@@ -61,6 +61,25 @@
       }
     }
 
+    // A fixed box, so the input can leave room for it without measuring the adornment
+    &__adornment {
+      align-items: center;
+      display: flex;
+      height: 1.25rem;
+      justify-content: center;
+      left: $padding-xsm;
+      overflow: hidden;
+      pointer-events: none;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.75rem;
+    }
+
+    &__input--has-adornment {
+      padding-left: calc(#{$padding-xsm} + 1.75rem + #{$spacing-xsm});
+    }
+
     &__label {
       color: $pure-black;
       display: inline-block;
@@ -128,6 +147,11 @@
       position: relative;
       transition: height 100ms ease;
       width: 100%;
+    }
+
+    &__separator {
+      border-top: 1px solid $bg-border;
+      margin: $spacing-xsm 0;
     }
 
     &__item {

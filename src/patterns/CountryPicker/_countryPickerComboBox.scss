@@ -1,0 +1,43 @@
+@use '~scss/allPartials' as *;
+@use '~scss/layers';
+
+@layer seldon.patterns {
+  .#{$px}-country-picker {
+    &__combobox-option {
+      align-items: center;
+      display: flex;
+      gap: $spacing-xsm;
+    }
+
+    &__combobox-option-name {
+      flex: 1;
+    }
+
+    // One box for every flag, whatever its proportions, so the country names line up
+    &__combobox-flag {
+      display: block;
+      flex-shrink: 0;
+      height: 1rem;
+      object-fit: contain;
+      width: 1.5rem;
+    }
+
+    // A dial code field is too narrow to read country names in, so its list is wider than the field
+    &__combobox-list--is-phone {
+      min-width: min(20rem, calc(100vw - #{$spacing-md}));
+    }
+
+    &__combobox--is-phone {
+      // PhoneNumberInput shows one message for the country code and the number
+      .#{$px}-input__validation,
+      .#{$px}-combo-box__empty-validation {
+        display: none;
+      }
+
+      // In a field this narrow the clear button would sit on top of the dial code
+      .#{$px}-combo-box__close-button {
+        display: none;
+      }
+    }
+  }
+}

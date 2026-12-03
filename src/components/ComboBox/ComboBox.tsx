@@ -102,6 +102,16 @@ export interface ComboBoxProps {
    * @default 0
    */
   countOfCharsBeforeDropdown?: number;
+
+  /**
+   * Optional content shown before the input text, sized for an icon or a flag
+   */
+  inputAdornment?: React.ReactNode;
+
+  /**
+   * Optional className for the dropdown list, which renders in a portal outside the ComboBox element
+   */
+  popoverClassName?: string;
 }
 /**
  * ## Overview
@@ -134,6 +144,8 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
     invalid = false,
     invalidText,
     countOfCharsBeforeDropdown = 0,
+    inputAdornment,
+    popoverClassName,
     ...props
   },
   ref,
@@ -450,8 +462,14 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                   [`${baseClassName}__input-wrapper--invalid`]: invalid,
                 })}
                 role="combobox"
+                aria-haspopup="listbox"
                 aria-label={labelText}
               >
+                {inputAdornment ? (
+                  <span className={`${baseClassName}__adornment`} data-testid={`${id}-adornment`}>
+                    {inputAdornment}
+                  </span>
+                ) : null}
                 {/** this input doesn't get used by the form it's just for display **/}
                 <CommandInput
                   id={`${id}-input`}
@@ -498,6 +516,7 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                   onBlur={onBlur}
                   className={classnames(`${baseClassName}__input`, {
                     [`${baseClassName}__input--invalid`]: invalid,
+                    [`${baseClassName}__input--has-adornment`]: !!inputAdornment,
                   })}
                   aria-label={ariaLabelInput}
                   aria-controls={`${id}-content`}
@@ -551,12 +570,20 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
               <Popover.Portal container={popoverContainerRef?.current || document.body}>
                 <Popover.Content
                   id={`${id}-content`}
-                  className={`${baseClassName}__content`}
+                  // Radix gives every popover the dialog role, but this one only wraps the listbox: focus stays
+                  // in the input, and a ComboBox inside a Modal must not read as a second dialog
+                  role="group"
+                  className={classnames(`${baseClassName}__content`, popoverClassName)}
                   aria-label={ariaLabelContent}
                   side="bottom"
                   sideOffset={-5}
                   align="start"
                   alignOffset={0}
+                  // A Modal or Drawer cancels wheel and touch scrolling outside its own element, and this list is
+                  // in a portal outside it. Stopping the events here keeps them from the document listener that
+                  // would cancel them, so the list still scrolls.
+                  onWheel={(event) => event.stopPropagation()}
+                  onTouchMove={(event) => event.stopPropagation()}
                   onFocus={() => {
                     // Popover keeps trying to steal focus when it opens from our input so this fixes that
                     if (document.activeElement !== inputRef.current) {
@@ -570,18 +597,22 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                   <CommandList className={`${baseClassName}__list`}>
                     {filteredOptions.length > 0 ? (
                       <CommandGroup className={`${baseClassName}__group`}>
-                        {filteredOptions.map((option) => (
-                          <CommandItem
-                            className={classnames(`${baseClassName}__item`, {
-                              [`${baseClassName}__item--selected`]: selectedOption?.value === option.value,
-                            })}
-                            key={option.value}
-                            value={option.value}
-                            onSelect={() => handleOptionSelect(option)}
-                            {...(selectedOption?.value === option.value ? { ref: selectedOptionRef } : {})}
-                          >
-                            {renderOption ? renderOption(option) : memoizedGetOptionLabel(option)}
-                          </CommandItem>
+                        {filteredOptions.map((option, index) => (
+                          <React.Fragment key={option.value}>
+                            {index > 0 && option.group !== filteredOptions[index - 1].group ? (
+                              <div role="separator" className={`${baseClassName}__separator`} />
+                            ) : null}
+                            <CommandItem
+                              className={classnames(`${baseClassName}__item`, {
+                                [`${baseClassName}__item--selected`]: selectedOption?.value === option.value,
+                              })}
+                              value={option.value}
+                              onSelect={() => handleOptionSelect(option)}
+                              {...(selectedOption?.value === option.value ? { ref: selectedOptionRef } : {})}
+                            >
+                              {renderOption ? renderOption(option) : memoizedGetOptionLabel(option)}
+                            </CommandItem>
+                          </React.Fragment>
                         ))}
                       </CommandGroup>
                     ) : (

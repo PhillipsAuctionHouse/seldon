@@ -737,4 +737,69 @@ describe('ComboBox', () => {
       expect(screen.getByText('Apple')).toBeInTheDocument();
     });
   });
+
+  describe('grouped options', () => {
+    const groupedOptions: ComboBoxOption[] = [
+      { value: 'apple', label: 'Apple', group: 'favourites' },
+      { value: 'banana', label: 'Banana', group: 'favourites' },
+      { value: 'cherry', label: 'Cherry', group: 'others' },
+      { value: 'date', label: 'Date', group: 'others' },
+    ];
+
+    it('draws one divider where the group changes', async () => {
+      render(<ComboBox {...defaultProps} options={groupedOptions} />);
+      await userEvent.click(screen.getByTestId('fruit-selector-input'));
+
+      const separator = await screen.findByRole('separator');
+      expect(separator.previousElementSibling).toHaveTextContent('Banana');
+      expect(separator.nextElementSibling).toHaveTextContent('Cherry');
+      expect(screen.getAllByRole('separator')).toHaveLength(1);
+    });
+
+    // A divider with options on only one side of it would separate nothing
+    it('draws no divider when the filter leaves options from a single group', async () => {
+      render(<ComboBox {...defaultProps} options={groupedOptions} />);
+      await userEvent.type(screen.getByTestId('fruit-selector-input'), 'a');
+      await screen.findByText('Banana');
+      expect(screen.getByRole('separator')).toBeInTheDocument();
+
+      await userEvent.type(screen.getByTestId('fruit-selector-input'), 'pp');
+
+      await waitFor(() => expect(screen.queryByText('Banana')).not.toBeInTheDocument());
+      expect(screen.getByText('Apple')).toBeInTheDocument();
+      expect(screen.queryByRole('separator')).not.toBeInTheDocument();
+    });
+
+    it('draws no divider between options without a group', async () => {
+      render(<ComboBox {...defaultProps} />);
+      await userEvent.click(screen.getByTestId('fruit-selector-input'));
+      await screen.findByText('Apple');
+
+      expect(screen.queryByRole('separator')).not.toBeInTheDocument();
+    });
+  });
+
+  it('shows the input adornment and leaves room for it in the input', () => {
+    render(<ComboBox {...defaultProps} inputAdornment={<img src="flag.png" alt="France flag" />} />);
+
+    expect(screen.getByTestId('fruit-selector-adornment')).toContainElement(screen.getByAltText('France flag'));
+    expect(screen.getByTestId('fruit-selector-input')).toHaveClass('seldon-combo-box__input--has-adornment');
+  });
+
+  it('renders no adornment element by default', () => {
+    render(<ComboBox {...defaultProps} />);
+
+    expect(screen.queryByTestId('fruit-selector-adornment')).not.toBeInTheDocument();
+    expect(screen.getByTestId('fruit-selector-input')).not.toHaveClass('seldon-combo-box__input--has-adornment');
+  });
+
+  // The list renders in a portal, so a consumer cannot reach it from the ComboBox's own className
+  it('adds popoverClassName to the list, which is not announced as a dialog', async () => {
+    render(<ComboBox {...defaultProps} ariaLabelContent="Fruits" popoverClassName="wide-list" />);
+    await userEvent.click(screen.getByTestId('fruit-selector-input'));
+
+    const list = await screen.findByRole('group', { name: 'Fruits' });
+    expect(list).toHaveClass('seldon-combo-box__content', 'wide-list');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });

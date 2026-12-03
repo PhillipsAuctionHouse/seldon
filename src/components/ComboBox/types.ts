@@ -15,4 +15,8 @@ export interface ComboBoxOption {
    * Additional terms for filtering
    */
   filterTerms?: string[];
+  /**
+   * Optional group name. A divider is drawn between neighbouring options whose groups differ.
+   */
+  group?: string;
 }

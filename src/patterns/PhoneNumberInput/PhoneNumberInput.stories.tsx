@@ -5,6 +5,7 @@ import Drawer from '../../components/Drawer/Drawer';
 import { useState } from 'react';
 import Input from '../../components/Input/Input';
 import { CountryCode } from './types';
+import { CountryPickerVariants } from '../CountryPicker/types';
 
 const meta = {
   title: 'Patterns/PhoneNumberInput',
@@ -42,6 +43,7 @@ export const Playground = (props: Partial<PhoneNumberInputProps>) => {
         error={!!error}
         errorText={error}
         disabled={props.disabled}
+        countryPickerVariant={props.countryPickerVariant}
       />
       <Button type="submit">Submit</Button>
     </form>
@@ -66,6 +68,40 @@ Playground.argTypes = {
   disabled: { control: 'boolean', description: 'Whether the input is disabled' },
   error: { control: 'boolean', description: 'Error message for the input' },
   errorText: { control: 'text', description: 'Detailed error text for the input' },
+  countryPickerVariant: {
+    control: 'select',
+    options: Object.values(CountryPickerVariants),
+    description: 'How the country code picker lists the countries: in a modal, or inline in a combobox',
+  },
+};
+
+/**
+ * With `countryPickerVariant` set to combobox the country code is picked from an inline list under the field,
+ * for a phone number field that already sits inside a modal.
+ */
+export const ComboBoxCountryPicker = () => {
+  const [phone, setPhone] = useState('7700900123');
+  const [countryCode, setCountryCode] = useState<CountryCode>('GB');
+
+  return (
+    <div style={{ height: '350px', width: '400px' }}>
+      <PhoneNumberInput
+        value={phone}
+        countryCode={countryCode}
+        countryPickerVariant={CountryPickerVariants.combobox}
+        handleValueChange={(val, code) => {
+          setPhone(val);
+          setCountryCode(code);
+        }}
+        label="Phone Number"
+      />
+    </div>
+  );
+};
+ComboBoxCountryPicker.storyName = 'Combobox country picker';
+// The ComboBox list is a popup of the text field, which the aria-controls rule cannot resolve while it is closed
+ComboBoxCountryPicker.parameters = {
+  a11y: { config: { rules: [{ id: 'aria-valid-attr-value', enabled: false }] } },
 };
 
 export const InDrawerWithValidation = () => {

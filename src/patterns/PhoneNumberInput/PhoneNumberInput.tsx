@@ -5,6 +5,7 @@ import CountryPicker from '../CountryPicker/CountryPicker';
 import Input from '../../components/Input/Input';
 import { getSafeCountryCallingCode } from '../CountryPicker/utils';
 import { countries } from '../CountryPicker/constants';
+import { CountryPickerVariants } from '../CountryPicker/types';
 import { CountryCode } from './types';
 import { useNormalizedInputProps } from '../../utils';
 import './_phoneNumberInput.scss';
@@ -53,6 +54,12 @@ export interface PhoneNumberInputProps extends Omit<ComponentProps<'div'>, 'onCh
    * Indicates whether the input field is disabled.
    */
   disabled?: boolean;
+
+  /**
+   * How the country code picker presents its list of countries: in a modal, or inline in a combobox.
+   * @default CountryPickerVariants.modal
+   */
+  countryPickerVariant?: CountryPickerVariants;
 }
 
 /**
@@ -76,6 +83,7 @@ const PhoneNumberInput = forwardRef<HTMLDivElement, PhoneNumberInputProps>(
       error,
       errorText,
       disabled = false,
+      countryPickerVariant = CountryPickerVariants.modal,
       ...props
     },
     ref,
@@ -132,6 +140,7 @@ const PhoneNumberInput = forwardRef<HTMLDivElement, PhoneNumberInputProps>(
               isPhone={true}
               value={selectedCountry?.code}
               onChange={handleCountryChange}
+              variant={countryPickerVariant}
             />
           </div>
           <div className={`${baseClassName}__input`}>
