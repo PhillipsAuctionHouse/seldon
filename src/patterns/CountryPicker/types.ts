@@ -1,3 +1,4 @@
+import type { ModalProps } from '../../components/Modal/Modal';
 import { countries } from './constants';
 
 // Helper to convert indeterminate config to a discriminated union config
@@ -54,6 +55,7 @@ export type CommonProps = {
 export type ModalStateProps = {
   isOpen?: boolean;
   onClose?: () => void;
+  onCloseAutoFocus?: ModalProps['onCloseAutoFocus'];
 };
 
 export type ModalBaseProps = CommonProps & ModalStateProps;

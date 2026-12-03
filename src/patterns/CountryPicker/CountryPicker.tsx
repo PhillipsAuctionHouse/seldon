@@ -1,4 +1,4 @@
-import { useState, forwardRef } from 'react';
+import { useState, forwardRef, useRef } from 'react';
 import CountryPickerTrigger, { CountryPickerTriggerProps } from './CountryPickerTrigger';
 import CountryPickerModal, { CountryPickerModalProps } from './CountryPickerModal';
 import { getCommonProps } from '../../utils';
@@ -39,6 +39,10 @@ const CountryPicker = forwardRef<HTMLButtonElement, CountryPickerProps>(
     ref,
   ) => {
     const [isOpen, setIsOpen] = useState(false);
+    // The button that opened the picker, so focus can return to it on close. The modal is a controlled dialog
+    // with no trigger of its own, so nothing else sends focus back. Taken from the click because `ref` belongs
+    // to the consumer.
+    const triggerRef = useRef<HTMLButtonElement | null>(null);
     const { className: baseClassName } = getCommonProps(props, componentBaseClassName);
 
     const modalProps = {
@@ -65,7 +69,10 @@ const CountryPicker = forwardRef<HTMLButtonElement, CountryPickerProps>(
           labelText={triggerLabelText}
           ariaLabel={triggerAriaLabel}
           displayValue={triggerDisplayValue}
-          onClick={() => setIsOpen(true)}
+          onClick={(event) => {
+            triggerRef.current = event.currentTarget;
+            setIsOpen(true);
+          }}
           hasError={hasTriggerError}
           errorMsg={triggerErrorMsg}
           variantConfig={variantConfig}
@@ -75,6 +82,10 @@ const CountryPicker = forwardRef<HTMLButtonElement, CountryPickerProps>(
           {...modalProps}
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            triggerRef.current?.focus();
+          }}
           variantConfig={variantConfig}
           baseClassName={baseClassName}
         />

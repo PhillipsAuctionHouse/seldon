@@ -65,6 +65,7 @@ const CountryPickerModal = forwardRef<HTMLDivElement, ModalBaseProps & CountryPi
     {
       isOpen = false,
       onClose,
+      onCloseAutoFocus,
       modalTitle,
       searchInputLabel,
       searchInputPlaceholder,
@@ -87,6 +88,7 @@ const CountryPickerModal = forwardRef<HTMLDivElement, ModalBaseProps & CountryPi
     }, [isOpen, committedValue]);
 
     const [filter, setFilter] = useState('');
+    const searchInputRef = useRef<HTMLInputElement>(null);
     const selectButtonRef = useRef<HTMLButtonElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
 
@@ -120,6 +122,14 @@ const CountryPickerModal = forwardRef<HTMLDivElement, ModalBaseProps & CountryPi
       <Modal
         isOpen={isOpen}
         onClose={onClose}
+        // Focus is placed here, once the modal's focus trap is in charge, rather than with `autoFocus` on the
+        // input: opened from inside another modal, that modal's trap is still active as the input mounts and
+        // pulls focus straight back out, leaving it on the close button.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          searchInputRef.current?.focus();
+        }}
+        onCloseAutoFocus={onCloseAutoFocus}
         data-testid="country-picker-modal"
         className={`${baseClassName}__modal`}
         ref={ref}
@@ -141,7 +151,7 @@ const CountryPickerModal = forwardRef<HTMLDivElement, ModalBaseProps & CountryPi
                 onChange={(e) => {
                   setFilter(e.target.value);
                 }}
-                autoFocus
+                ref={searchInputRef}
                 className={`${baseClassName}__input`}
                 inputAdornment={
                   <span aria-hidden="true">

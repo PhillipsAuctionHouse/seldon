@@ -23,6 +23,14 @@ export interface ModalProps extends React.HTMLAttributes<HTMLDivElement>, Dialog
    */
   onEscapeKeyDown?: Dialog.DialogContentProps['onEscapeKeyDown'];
   /**
+   * Called when focus moves into the modal as it opens. Call `event.preventDefault()` to place focus yourself.
+   */
+  onOpenAutoFocus?: Dialog.DialogContentProps['onOpenAutoFocus'];
+  /**
+   * Called when focus leaves the modal as it closes. Call `event.preventDefault()` to place focus yourself.
+   */
+  onCloseAutoFocus?: Dialog.DialogContentProps['onCloseAutoFocus'];
+  /**
    * Boolean to determine if the modal is open
    */
   isOpen: boolean;
