@@ -75,11 +75,13 @@ export default defineConfig({
     cssCodeSplit: true,
     lib: {
       // Could also be a dictionary or array of multiple entry points
-      entry: ['src/index.ts'],
+      entry: ['src/index.ts', 'src/types/commonTypes.ts'],
       name: 'seldon',
     },
     rollupOptions: {
-      input: 'src/index.ts',
+      // commonTypes is its own entry because package.json publishes it as `@phillips/seldon/types`,
+      // so it must be emitted even if src/index.ts stops re-exporting it.
+      input: ['src/index.ts', 'src/types/commonTypes.ts'],
       output: [
         {
           dir: 'dist',

@@ -1,3 +1,10 @@
+# [1.289.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.4...v1.289.0) (2026-12-03)
+
+
+### Features
+
+* **exports:** L3-17136 publish common enums as @phillips/seldon/types ([#990](https://github.com/PhillipsAuctionHouse/seldon/issues/990)) ([5f1ac6a](https://github.com/PhillipsAuctionHouse/seldon/commit/5f1ac6a75edd5b75922a5b254fed1d4b360fb57c))
+
 ## [1.288.4](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.3...v1.288.4) (2026-12-03)
 
 
