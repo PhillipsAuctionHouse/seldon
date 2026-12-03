@@ -48,7 +48,7 @@ const Flag = ({ code, alt, className }: { code: Country['code']; alt: string; cl
  */
 const CountryPickerComboBox = ({
   labelText,
-  ariaLabel,
+  ariaLabel = labelText,
   listLabel,
   hasError = false,
   errorMsg,

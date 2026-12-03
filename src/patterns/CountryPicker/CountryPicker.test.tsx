@@ -102,6 +102,9 @@ describe('CountryPicker Component', () => {
 
       expect(screen.queryByTestId('country-picker-trigger')).not.toBeInTheDocument();
       expect(getField()).toHaveValue('France');
+      // Named after its label, as the trigger button is. Checked on the attribute: the input also points at
+      // cmdk's own empty label, which jsdom's name computation stops at and browsers skip.
+      expect(getField()).toHaveAttribute('aria-label', 'Select Country');
       expect(screen.getByAltText('France flag')).toBeInTheDocument();
 
       await userEvent.click(getField());
