@@ -265,6 +265,59 @@ describe('CountryPicker Component', () => {
       expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue('GB');
     });
 
+    // A field that holds a picked country is clicked to pick another one. The click must select the text, or the
+    // first keystroke is added to it ("+44France") and the list comes up empty. Typed with real keystrokes after
+    // the click: fill() and clear() replace the text themselves and would pass without the fix.
+    it.each([
+      ['country', false, 'France'],
+      ['phone', true, 'France +33'],
+    ])('%s mode: typing after a click on a field with a picked country replaces its text', async (_, isPhone, name) => {
+      const config = isPhone ? toConfig(true, 'GB', vi.fn()) : toConfig(false, 'United Kingdom', vi.fn());
+      render(<StatefulCountryPicker {...comboBoxProps} {...config} />);
+
+      await userEvent.click(getField());
+      await userEvent.keyboard('France');
+
+      expect(getField()).toHaveValue('France');
+      expect(await screen.findByRole('option', { name })).toBeInTheDocument();
+      expect(screen.getAllByRole('option')).toHaveLength(1);
+    });
+
+    // The two texts ComboBox words itself. A site in another language passes its own.
+    describe.each([
+      ['country', toConfig(false, 'France', vi.fn())],
+      ['phone', toConfig(true, 'FR', vi.fn())],
+    ])('%s mode: empty-list text and clear button name', (_, config) => {
+      const typeNoMatch = async () => {
+        await userEvent.click(getField());
+        await userEvent.keyboard('Atlantis');
+      };
+
+      it('are English unless the texts are passed', async () => {
+        render(<StatefulCountryPicker {...comboBoxProps} {...config} />);
+        expect(screen.getByTestId('country-picker-value-clear-button')).toHaveAttribute('aria-label', 'Clear');
+
+        await typeNoMatch();
+        expect(await screen.findByText('No Options.')).toBeInTheDocument();
+      });
+
+      it('are the texts passed in', async () => {
+        render(
+          <StatefulCountryPicker
+            {...comboBoxProps}
+            {...config}
+            noOptionsMessage="没有匹配的国家"
+            clearButtonLabel="清除"
+          />,
+        );
+        expect(screen.getByTestId('country-picker-value-clear-button')).toHaveAttribute('aria-label', '清除');
+
+        await typeNoMatch();
+        expect(await screen.findByText('没有匹配的国家')).toBeInTheDocument();
+        expect(screen.queryByText('No Options.')).not.toBeInTheDocument();
+      });
+    });
+
     it('shows the error message', () => {
       render(<CountryPicker {...comboBoxProps} hasTriggerError triggerErrorMsg="Please select a country." />);
       expect(screen.getByText('Please select a country.')).toBeInTheDocument();

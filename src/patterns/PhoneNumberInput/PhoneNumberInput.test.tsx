@@ -167,5 +167,25 @@ describe('PhoneNumberInput', () => {
       expect(screen.getByTestId('phone-country-code-hidden-input')).toHaveValue('GB');
       expect(screen.getByTestId('phone-number-hidden-input')).toHaveValue('7700900123');
     });
+
+    // PhoneNumberInput builds the picker itself, so a translated site can only reach these two texts through it
+    it('hands the empty-list text and the clear button name to the country picker', async () => {
+      render(
+        <PhoneNumberInput
+          countryCode="GB"
+          countryPickerVariant={CountryPickerVariants.combobox}
+          countryPickerNoOptionsMessage="没有匹配的国家"
+          countryPickerClearButtonLabel="清除"
+        />,
+      );
+      const countryField = screen.getByTestId('country-picker-value-input');
+      expect(screen.getByTestId('country-picker-value-clear-button')).toHaveAttribute('aria-label', '清除');
+
+      await userEvent.click(countryField);
+      await userEvent.keyboard('Atlantis');
+
+      expect(countryField).toHaveValue('Atlantis');
+      expect(await screen.findByText('没有匹配的国家')).toBeInTheDocument();
+    });
   });
 });

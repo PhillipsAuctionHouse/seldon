@@ -44,6 +44,8 @@ export const Playground = (props: Partial<PhoneNumberInputProps>) => {
         errorText={error}
         disabled={props.disabled}
         countryPickerVariant={props.countryPickerVariant}
+        countryPickerNoOptionsMessage={props.countryPickerNoOptionsMessage}
+        countryPickerClearButtonLabel={props.countryPickerClearButtonLabel}
       />
       <Button type="submit">Submit</Button>
     </form>
@@ -72,6 +74,14 @@ Playground.argTypes = {
     control: 'select',
     options: Object.values(CountryPickerVariants),
     description: 'How the country code picker lists the countries: in a modal, or inline in a combobox',
+  },
+  countryPickerNoOptionsMessage: {
+    control: 'text',
+    description: 'Combobox country picker only: the text shown when the typed text matches no country',
+  },
+  countryPickerClearButtonLabel: {
+    control: 'text',
+    description: 'Combobox country picker only: the accessible name of the button that clears the country code',
   },
 };
 

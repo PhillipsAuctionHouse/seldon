@@ -112,6 +112,13 @@ export interface ComboBoxProps {
    * Optional className for the dropdown list, which renders in a portal outside the ComboBox element
    */
   popoverClassName?: string;
+
+  /**
+   * Select the input's text when a click lands on a field that shows its selected option, so that typing
+   * replaces the text instead of adding to it.
+   * @default false
+   */
+  selectTextOnClick?: boolean;
 }
 /**
  * ## Overview
@@ -146,6 +153,7 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
     countOfCharsBeforeDropdown = 0,
     inputAdornment,
     popoverClassName,
+    selectTextOnClick = false,
     ...props
   },
   ref,
@@ -501,6 +509,11 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                     e.preventDefault();
                     // Focus the input to allow typing because when the Popover opens it steals focus
                     e.currentTarget.focus();
+                    // On the click, not on focus: a browser puts the caret where the pointer went down after
+                    // the focus event. Text the user is editing is left alone, so a click can still place the caret.
+                    if (selectTextOnClick && selectedOption && inputDisplayValue === selectedOptionDisplayValue) {
+                      e.currentTarget.select();
+                    }
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Tab') {

@@ -845,6 +845,42 @@ describe('ComboBox', () => {
     expect(screen.getByTestId('fruit-selector-input')).not.toHaveClass('seldon-combo-box__input--has-adornment');
   });
 
+  // Typed with real keystrokes after a click: a click puts the caret in the text, it does not replace it
+  describe('selectTextOnClick', () => {
+    it('selects the text of the selected option on a click, so typing replaces it', async () => {
+      render(<ComboBox {...defaultProps} value="apple" onChange={vi.fn()} selectTextOnClick />);
+      const input = screen.getByTestId('fruit-selector-input');
+
+      await userEvent.click(input);
+      await userEvent.keyboard('ban');
+
+      expect(input).toHaveValue('ban');
+      expect(await screen.findByRole('option', { name: 'Banana' })).toBeInTheDocument();
+    });
+
+    it('leaves the caret where a click put it while the user is editing the text', async () => {
+      render(<ComboBox {...defaultProps} value="apple" onChange={vi.fn()} selectTextOnClick />);
+      const input = screen.getByTestId('fruit-selector-input');
+
+      await userEvent.click(input);
+      await userEvent.keyboard('ban');
+      await userEvent.click(input);
+      await userEvent.keyboard('a');
+
+      expect(input).toHaveValue('bana');
+    });
+
+    it('is off by default: typing after a click adds to the text', async () => {
+      render(<ComboBox {...defaultProps} value="apple" onChange={vi.fn()} />);
+      const input = screen.getByTestId('fruit-selector-input');
+
+      await userEvent.click(input);
+      await userEvent.keyboard('ban');
+
+      expect(input).toHaveValue('Appleban');
+    });
+  });
+
   // The list renders in a portal, so a consumer cannot reach it from the ComboBox's own className
   it('adds popoverClassName to the list, which is not announced as a dialog', async () => {
     render(<ComboBox {...defaultProps} ariaLabelContent="Fruits" popoverClassName="wide-list" />);

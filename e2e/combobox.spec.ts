@@ -34,3 +34,42 @@ test('scrolls the country list with the wheel when the combobox CountryPicker is
 
   await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 });
+
+// L3-16896: a click on a field that holds a picked country used to leave the caret in its text, so the next
+// keystrokes were added to it ("+44France") and the list came up empty. Only real pointer and key events show
+// where a browser puts the caret: fill() and clear() replace the text themselves.
+for (const { mode, story, field, picked, option } of [
+  {
+    mode: 'country',
+    story: 'combo-box-variant',
+    field: 'country-picker-countryName-input',
+    picked: 'United States',
+    option: 'France',
+  },
+  {
+    mode: 'phone',
+    story: 'combo-box-variant-phone-code',
+    field: 'country-picker-phoneCountryCode-input',
+    picked: '+44',
+    option: 'France +33',
+  },
+]) {
+  test(`typing after a click replaces the picked value in the combobox CountryPicker, ${mode} mode`, async ({
+    page,
+  }) => {
+    await page.goto(`/?path=/story/patterns-countrypicker--${story}`);
+    const doc = page.frameLocator('main iframe').first();
+    const input = doc.getByTestId(field);
+    await expect(input).toHaveValue(picked);
+
+    await input.click();
+    await expect(doc.getByRole('option', { name: 'Hong Kong' })).toBeVisible();
+    await page.keyboard.type('France');
+
+    await expect(input).toHaveValue('France');
+    await expect(doc.getByRole('option')).toHaveCount(1);
+
+    await doc.getByRole('option', { name: option }).click();
+    await expect(input).toHaveValue(mode === 'phone' ? '+33' : 'France');
+  });
+}

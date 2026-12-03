@@ -60,6 +60,18 @@ export interface PhoneNumberInputProps extends Omit<ComponentProps<'div'>, 'onCh
    * @default CountryPickerVariants.modal
    */
   countryPickerVariant?: CountryPickerVariants;
+
+  /**
+   * Combobox country picker only: the text shown in place of the list when the typed text matches no country.
+   * @default "No Options."
+   */
+  countryPickerNoOptionsMessage?: string;
+
+  /**
+   * Combobox country picker only: the accessible name of the button that clears the country code field.
+   * @default "Clear"
+   */
+  countryPickerClearButtonLabel?: string;
 }
 
 /**
@@ -84,6 +96,8 @@ const PhoneNumberInput = forwardRef<HTMLDivElement, PhoneNumberInputProps>(
       errorText,
       disabled = false,
       countryPickerVariant = CountryPickerVariants.modal,
+      countryPickerNoOptionsMessage,
+      countryPickerClearButtonLabel,
       ...props
     },
     ref,
@@ -141,6 +155,8 @@ const PhoneNumberInput = forwardRef<HTMLDivElement, PhoneNumberInputProps>(
               value={selectedCountry?.code}
               onChange={handleCountryChange}
               variant={countryPickerVariant}
+              noOptionsMessage={countryPickerNoOptionsMessage}
+              clearButtonLabel={countryPickerClearButtonLabel}
             />
           </div>
           <div className={`${baseClassName}__input`}>

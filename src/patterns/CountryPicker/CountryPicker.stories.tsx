@@ -42,6 +42,16 @@ const meta: Meta<typeof CountryPicker> = {
       description: 'How the list of countries is presented: in a modal, or inline in a combobox.',
       defaultValue: CountryPickerVariants.modal,
     },
+    noOptionsMessage: {
+      control: 'text',
+      description: 'Combobox variant only: the text shown when the typed text matches no country.',
+      defaultValue: 'No Options.',
+    },
+    clearButtonLabel: {
+      control: 'text',
+      description: 'Combobox variant only: the accessible name of the button that clears the field.',
+      defaultValue: 'Clear',
+    },
     isPhone: {
       control: 'boolean',
       description: 'Determines if the picker is for phone codes.',
@@ -214,6 +224,33 @@ export const ComboBoxVariantPhoneCode = () => (
 );
 ComboBoxVariantPhoneCode.storyName = 'Combobox variant, phone code';
 ComboBoxVariantPhoneCode.parameters = comboBoxParameters;
+
+/**
+ * The combobox variant words two things itself: the text shown when nothing matches what was typed, and the
+ * accessible name of the clear button. Both are English unless `noOptionsMessage` and `clearButtonLabel` are passed.
+ */
+export const ComboBoxVariantTranslated = () => {
+  const [selected, setSelected] = useState<Country['name'] | undefined>('Hong Kong');
+  return (
+    <div style={{ height: '350px', width: '400px' }}>
+      <CountryPicker
+        variant={CountryPickerVariants.combobox}
+        triggerLabelText="国家"
+        triggerDisplayValue=""
+        modalTitle="选择国家"
+        searchInputLabel=""
+        searchInputPlaceholder=""
+        selectButtonLabel=""
+        inputName="countryNameTranslated"
+        noOptionsMessage="没有匹配的选项"
+        clearButtonLabel="清除"
+        {...toConfig(false, selected, setSelected)}
+      />
+    </div>
+  );
+};
+ComboBoxVariantTranslated.storyName = 'Combobox variant, translated texts';
+ComboBoxVariantTranslated.parameters = comboBoxParameters;
 
 /**
  * What the combobox variant is for: a picker that already sits inside a modal. The list opens over the modal

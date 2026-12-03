@@ -26,6 +26,16 @@ export type CountryPickerProps = Omit<CommonProps, 'variantConfig'> &
      * @default CountryPickerVariants.modal
      */
     variant?: CountryPickerVariants;
+    /**
+     * Combobox variant only: the text shown in place of the list when the typed text matches no country.
+     * @default "No Options."
+     */
+    noOptionsMessage?: string;
+    /**
+     * Combobox variant only: the accessible name of the button that clears the field.
+     * @default "Clear"
+     */
+    clearButtonLabel?: string;
   };
 
 const CountryPicker = forwardRef<HTMLButtonElement, CountryPickerProps>(
@@ -46,6 +56,8 @@ const CountryPicker = forwardRef<HTMLButtonElement, CountryPickerProps>(
       onChange,
       isPhone,
       variant = CountryPickerVariants.modal,
+      noOptionsMessage,
+      clearButtonLabel,
       ...props
     },
     ref,
@@ -80,6 +92,8 @@ const CountryPicker = forwardRef<HTMLButtonElement, CountryPickerProps>(
             hasError={hasTriggerError}
             errorMsg={triggerErrorMsg}
             inputName={inputName || 'value'}
+            noOptionsMessage={noOptionsMessage}
+            clearButtonLabel={clearButtonLabel}
             variantConfig={variantConfig}
             baseClassName={baseClassName}
           />

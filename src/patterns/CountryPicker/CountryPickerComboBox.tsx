@@ -32,6 +32,14 @@ type CountryPickerComboBoxProps = CommonProps & {
    * The name of the picker's form field, used to build the ids of the field's elements.
    */
   inputName: string;
+  /**
+   * The text shown in place of the list when the typed text matches no country.
+   */
+  noOptionsMessage?: string;
+  /**
+   * The accessible name of the button that clears the field.
+   */
+  clearButtonLabel?: string;
 };
 
 const Flag = ({ code, alt, className }: { code: Country['code']; alt: string; className: string }) => (
@@ -54,6 +62,8 @@ const CountryPickerComboBox = ({
   hasError = false,
   errorMsg,
   inputName,
+  noOptionsMessage,
+  clearButtonLabel = 'Clear',
   baseClassName,
   variantConfig,
 }: CountryPickerComboBoxProps) => {
@@ -96,6 +106,10 @@ const CountryPickerComboBox = ({
       ariaLabelInput={ariaLabel}
       ariaLabelDropdown={listLabel}
       ariaLabelContent={listLabel}
+      ariaLabelClear={clearButtonLabel}
+      noOptionsMessage={noOptionsMessage}
+      // The field holds the picked country's name or dial code, which typing is meant to replace
+      selectTextOnClick
       options={options}
       // An empty string keeps the ComboBox controlled while no country is picked
       value={selectedCountry?.name ?? ''}
