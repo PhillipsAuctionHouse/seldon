@@ -5,7 +5,7 @@ import Input from '../../components/Input/Input';
 import Modal from '../../components/Modal/Modal';
 import Text from '../../components/Text/Text';
 import { TextVariants } from '../../components/Text';
-import { Country, ModalBaseProps } from './types';
+import { Config, Country, ModalBaseProps } from './types';
 import { countries } from './constants';
 import { getOrderedCountries, getSafeCountryCallingCode } from './utils';
 import { ButtonVariants } from '../../components/Button/types';
@@ -84,6 +84,12 @@ const CountryPickerModal = forwardRef<HTMLDivElement, ModalBaseProps & CountryPi
       setDraftValue(committedValue);
     }, [isOpen, committedValue]);
 
+    // The list edits only the draft; the form's onChange runs on Select
+    const isCountryName = (v?: string): v is Country['name'] => countries.some((country) => country.name === v);
+    const draftConfig: Config = isPhone
+      ? { isPhone: true, value: isPhoneValue(draftValue) ? draftValue : undefined, onChange: setDraftValue }
+      : { isPhone: false, value: isCountryName(draftValue) ? draftValue : undefined, onChange: setDraftValue };
+
     const [filter, setFilter] = useState('');
     const selectButtonRef = useRef<HTMLButtonElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
@@ -150,7 +156,7 @@ const CountryPickerModal = forwardRef<HTMLDivElement, ModalBaseProps & CountryPi
             baseClassName={baseClassName}
             modalTitle={modalTitle}
             listRef={listRef}
-            variantConfig={variantConfig}
+            variantConfig={draftConfig}
             inputName={inputName}
           />
 
