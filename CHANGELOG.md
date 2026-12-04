@@ -1,3 +1,10 @@
+# [1.290.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.289.0...v1.290.0) (2026-12-04)
+
+
+### Features
+
+* **CountryPicker:** L3-16896 add a combobox variant for pickers inside a modal ([#989](https://github.com/PhillipsAuctionHouse/seldon/issues/989)) ([20fe04c](https://github.com/PhillipsAuctionHouse/seldon/commit/20fe04c13e2437c3de82600c76593df596e602ec))
+
 # [1.289.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.4...v1.289.0) (2026-12-03)
 
 
