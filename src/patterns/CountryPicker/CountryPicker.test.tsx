@@ -117,6 +117,7 @@ describe('CountryPicker Component', () => {
     it.each([
       ['the X button', () => userEvent.click(screen.getByLabelText('Close Modal'))],
       ['Escape', () => userEvent.keyboard('{Escape}')],
+      ['a click outside', () => userEvent.click(screen.getByTestId('modal-overlay'))],
     ])(
       'leaves the field unchanged when closed with %s, and reopens on the field value',
       async (_, close) => {
