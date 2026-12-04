@@ -96,9 +96,10 @@ describe('CountryPicker Component', () => {
     { mode: 'country', isPhone: false, start: 'United States', picked: 'Hong Kong' },
     { mode: 'phone', isPhone: true, start: 'US', picked: 'HK' },
   ])('$mode mode: a clicked country is a draft until Select', ({ isPhone, start, picked }) => {
-    // Radios looked up by id: role queries over the full country list exceed the test timeout
-    // and opening the full list twice takes several seconds, hence the 15s test timeouts
+    // Radios and the close button are looked up by selector: role and label queries walk every
+    // labelled radio in the full country list, which takes seconds (getByLabelText timed out on CI)
     const radio = (code: string) => document.querySelector(`input[type="radio"][id$="__radio-${code}"]`);
+    const closeButton = () => document.querySelector('button[aria-label="Close Modal"]') as HTMLButtonElement;
     const props = {
       ...defaultProps,
       ...(isPhone
@@ -115,7 +116,7 @@ describe('CountryPicker Component', () => {
     };
 
     it.each([
-      ['the X button', () => userEvent.click(screen.getByLabelText('Close Modal'))],
+      ['the X button', () => userEvent.click(closeButton())],
       ['Escape', () => userEvent.keyboard('{Escape}')],
       ['a click outside', () => userEvent.click(screen.getByTestId('modal-overlay'))],
     ])(
