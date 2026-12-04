@@ -3,7 +3,9 @@ import { useState } from 'react';
 import CountryPicker, { CountryPickerProps } from './CountryPicker';
 import { getSafeCountryCallingCode } from './utils';
 import { countries } from './constants';
-import { Country, toConfig } from './types';
+import { Country, CountryPickerVariants, toConfig } from './types';
+import Button from '../../components/Button/Button';
+import Modal from '../../components/Modal/Modal';
 
 const meta: Meta<typeof CountryPicker> = {
   title: 'Patterns/CountryPicker',
@@ -33,6 +35,22 @@ const meta: Meta<typeof CountryPicker> = {
       control: 'text',
       description: 'Name attribute for the input field.',
       defaultValue: 'country',
+    },
+    variant: {
+      control: 'select',
+      options: Object.values(CountryPickerVariants),
+      description: 'How the list of countries is presented: in a modal, or inline in a combobox.',
+      defaultValue: CountryPickerVariants.modal,
+    },
+    noOptionsMessage: {
+      control: 'text',
+      description: 'Combobox variant only: the text shown when the typed text matches no country.',
+      defaultValue: 'No Options.',
+    },
+    clearButtonLabel: {
+      control: 'text',
+      description: 'Combobox variant only: the accessible name of the button that clears the field.',
+      defaultValue: 'Clear',
     },
     isPhone: {
       control: 'boolean',
@@ -142,3 +160,117 @@ export const TriggerWithError = () => (
   />
 );
 TriggerWithError.storyName = 'Trigger with error';
+
+// The ComboBox list is a popup of the text field, which the aria-controls rule cannot resolve while it is closed
+const comboBoxParameters = {
+  a11y: { config: { rules: [{ id: 'aria-valid-attr-value', enabled: false }] } },
+};
+
+const ComboBoxCountryPicker = ({ initialValue }: { initialValue?: Country['name'] }) => {
+  const [selected, setSelected] = useState(initialValue);
+  return (
+    <CountryPicker
+      variant={CountryPickerVariants.combobox}
+      triggerLabelText="Country"
+      triggerDisplayValue={selected ?? ''}
+      triggerErrorMsg="Please select a country."
+      modalTitle="Select a Country"
+      searchInputLabel="Search for a country"
+      searchInputPlaceholder="Search for a country"
+      selectButtonLabel="Select"
+      inputName="countryName"
+      {...toConfig(false, selected, setSelected)}
+    />
+  );
+};
+
+const ComboBoxPhoneCodePicker = ({ initialValue }: { initialValue?: Country['code'] }) => {
+  const [selected, setSelected] = useState(initialValue);
+  return (
+    <CountryPicker
+      variant={CountryPickerVariants.combobox}
+      triggerLabelText="Country code"
+      triggerDisplayValue=""
+      modalTitle="Country code"
+      searchInputLabel="Search country"
+      searchInputPlaceholder="Search country"
+      selectButtonLabel="Select"
+      inputName="phoneCountryCode"
+      {...toConfig(true, selected, setSelected)}
+    />
+  );
+};
+
+/**
+ * The combobox variant lists the countries inline, under a text field that filters them, in place of the
+ * trigger button and modal. The prioritized countries come first, then a divider, then the rest by name.
+ */
+export const ComboBoxVariant = () => (
+  <div style={{ height: '350px', width: '400px' }}>
+    <ComboBoxCountryPicker initialValue="United States" />
+  </div>
+);
+ComboBoxVariant.storyName = 'Combobox variant';
+ComboBoxVariant.parameters = comboBoxParameters;
+
+/**
+ * In phone mode the field shows the dial code, and the list is wider than the field so that the
+ * country names and dial codes can be read.
+ */
+export const ComboBoxVariantPhoneCode = () => (
+  <div style={{ height: '350px', width: '120px' }}>
+    <ComboBoxPhoneCodePicker initialValue="GB" />
+  </div>
+);
+ComboBoxVariantPhoneCode.storyName = 'Combobox variant, phone code';
+ComboBoxVariantPhoneCode.parameters = comboBoxParameters;
+
+/**
+ * The combobox variant words two things itself: the text shown when nothing matches what was typed, and the
+ * accessible name of the clear button. Both are English unless `noOptionsMessage` and `clearButtonLabel` are passed.
+ */
+export const ComboBoxVariantTranslated = () => {
+  const [selected, setSelected] = useState<Country['name'] | undefined>('Hong Kong');
+  return (
+    <div style={{ height: '350px', width: '400px' }}>
+      <CountryPicker
+        variant={CountryPickerVariants.combobox}
+        triggerLabelText="国家"
+        triggerDisplayValue=""
+        modalTitle="选择国家"
+        searchInputLabel=""
+        searchInputPlaceholder=""
+        selectButtonLabel=""
+        inputName="countryNameTranslated"
+        noOptionsMessage="没有匹配的选项"
+        clearButtonLabel="清除"
+        {...toConfig(false, selected, setSelected)}
+      />
+    </div>
+  );
+};
+ComboBoxVariantTranslated.storyName = 'Combobox variant, translated texts';
+ComboBoxVariantTranslated.parameters = comboBoxParameters;
+
+/**
+ * What the combobox variant is for: a picker that already sits inside a modal. The list opens over the modal
+ * without a second dialog, and may run past the modal's bottom edge.
+ */
+export const ComboBoxVariantInModal = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setIsOpen(true)}>Edit address</Button>
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Edit address">
+        <div style={{ display: 'flex', flexDirection: 'column', paddingTop: '2rem', width: 'min(400px, 80vw)' }}>
+          <ComboBoxCountryPicker initialValue="United States" />
+          <div style={{ width: '40%' }}>
+            <ComboBoxPhoneCodePicker initialValue="US" />
+          </div>
+        </div>
+      </Modal>
+    </>
+  );
+};
+ComboBoxVariantInModal.storyName = 'Combobox variant, in a modal';
+ComboBoxVariantInModal.parameters = comboBoxParameters;

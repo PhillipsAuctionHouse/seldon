@@ -1,5 +1,13 @@
 import { countries } from './constants';
 
+/**
+ * How the picker presents its list of countries: in a modal opened by a trigger button, or inline in a ComboBox.
+ */
+export enum CountryPickerVariants {
+  modal = 'modal',
+  combobox = 'combobox',
+}
+
 // Helper to convert indeterminate config to a discriminated union config
 export function toConfig(
   isPhone: true,
