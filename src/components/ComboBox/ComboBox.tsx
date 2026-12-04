@@ -610,10 +610,10 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                 <Popover.Content
                   id={`${id}-content`}
                   // Radix gives every popover the dialog role, but this one only wraps the listbox: focus stays
-                  // in the input, and a ComboBox inside a Modal must not read as a second dialog
-                  role="group"
+                  // in the input, and a ComboBox inside a Modal must not read as a second dialog. The listbox
+                  // inside is the popup that aria-haspopup="listbox" announces, so it carries the label.
+                  role="presentation"
                   className={classnames(`${baseClassName}__content`, popoverClassName)}
-                  aria-label={ariaLabelContent}
                   side="bottom"
                   sideOffset={-5}
                   align="start"
@@ -633,7 +633,7 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                     width: containerRef.current?.offsetWidth || '100%',
                   }}
                 >
-                  <CommandList className={`${baseClassName}__list`}>
+                  <CommandList className={`${baseClassName}__list`} label={ariaLabelContent}>
                     {filteredOptions.length > 0 ? (
                       <CommandGroup className={`${baseClassName}__group`}>
                         {filteredOptions.map((option, index) => (

@@ -914,8 +914,9 @@ describe('ComboBox', () => {
     render(<ComboBox {...defaultProps} ariaLabelContent="Fruits" popoverClassName="wide-list" />);
     await userEvent.click(screen.getByTestId('fruit-selector-input'));
 
-    const list = await screen.findByRole('group', { name: 'Fruits' });
-    expect(list).toHaveClass('seldon-combo-box__content', 'wide-list');
+    // The listbox is the popup aria-haspopup="listbox" promises, so it is what carries the name
+    const list = await screen.findByRole('listbox', { name: 'Fruits' });
+    expect(list.closest('.seldon-combo-box__content')).toHaveClass('wide-list');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
