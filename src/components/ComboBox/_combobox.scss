@@ -43,16 +43,18 @@
         border: 1px solid $primary-black;
       }
 
+      // Matches the text Input: a black outline over the border, which reads as a thicker
+      // border and can't be clipped by a scrolling container such as a modal body.
       &:focus-visible,
       &:focus {
-        @include focus-ring($border-radius: $radius-xs);
+        @include focus-ring($border-radius: $radius-xs, $outline-offset: -2px, $outline-color: $black-100);
       }
 
       &--invalid {
         border-color: $error-red;
 
         &:focus {
-          @include focus-ring($border-radius: $radius-xs, $outline-color: $error-red);
+          @include focus-ring($border-radius: $radius-xs, $outline-offset: -2px, $outline-color: $error-red);
         }
 
         &:hover {
