@@ -89,4 +89,65 @@ describe('CountryPicker Component', () => {
   it('opens phone-mode modal, selects an option, confirms selection, and updates value', async () => {
     await selectCountryAndConfirm({ ...defaultProps, ...toConfig(true, undefined, vi.fn()) }, 'Hong Kong', 'HK');
   });
+
+  // L3-17148: a click in the list is only a draft. The form field must keep its value until
+  // Select is pressed, so abandoning the picker (X, Escape) never changes what the client entered.
+  describe.each([
+    { mode: 'country', isPhone: false, start: 'United States', picked: 'Hong Kong' },
+    { mode: 'phone', isPhone: true, start: 'US', picked: 'HK' },
+  ])('$mode mode: a clicked country is a draft until Select', ({ isPhone, start, picked }) => {
+    // Radios looked up by id: role queries over the full country list exceed the test timeout
+    // and opening the full list twice takes several seconds, hence the 15s test timeouts
+    const radio = (code: string) => document.querySelector(`input[type="radio"][id$="__radio-${code}"]`);
+    const props = {
+      ...defaultProps,
+      ...(isPhone
+        ? toConfig(true, start as Country['code'], vi.fn())
+        : toConfig(false, start as Country['name'], vi.fn())),
+    };
+
+    const openAndClickHongKong = async (onChange: (v: string) => void) => {
+      render(<StatefulCountryPicker {...props} onChange={onChange} />);
+      await userEvent.click(screen.getByRole('button', { name: 'Select Country' }));
+      await screen.findByRole('dialog');
+      await userEvent.click(radio('HK') as HTMLInputElement);
+      expect(radio('HK')).toBeChecked();
+    };
+
+    it.each([
+      ['the X button', () => userEvent.click(screen.getByLabelText('Close Modal'))],
+      ['Escape', () => userEvent.keyboard('{Escape}')],
+    ])(
+      'leaves the field unchanged when closed with %s, and reopens on the field value',
+      async (_, close) => {
+        const onChange = vi.fn();
+        await openAndClickHongKong(onChange);
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue(start);
+
+        await close();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(onChange).not.toHaveBeenCalled();
+        expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue(start);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Select Country' }));
+        await screen.findByRole('dialog');
+        expect(radio('US')).toBeChecked();
+        expect(radio('HK')).not.toBeChecked();
+      },
+      15000,
+    );
+
+    it('applies the clicked country and closes when Select is pressed', async () => {
+      const onChange = vi.fn();
+      await openAndClickHongKong(onChange);
+
+      await userEvent.click(screen.getByTestId('country-picker-modal-select-button'));
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith(picked);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByTestId('country-picker-hidden-input')).toHaveValue(picked);
+    }, 15000);
+  });
 });
