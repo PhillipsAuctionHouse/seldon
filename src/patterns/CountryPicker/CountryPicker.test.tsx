@@ -93,9 +93,9 @@ describe('CountryPicker Component', () => {
   // L3-17148: a click in the list is only a draft. The form field must keep its value until
   // Select is pressed, so abandoning the picker (X, Escape) never changes what the client entered.
   describe.each([
-    { mode: 'country', isPhone: false, start: 'United States', picked: 'Hong Kong' },
-    { mode: 'phone', isPhone: true, start: 'US', picked: 'HK' },
-  ])('$mode mode: a clicked country is a draft until Select', ({ isPhone, start, picked }) => {
+    { mode: 'country', isPhone: false, start: 'United States', startCode: 'US', picked: 'Hong Kong' },
+    { mode: 'phone', isPhone: true, start: 'US', startCode: 'US', picked: 'HK' },
+  ])('$mode mode: a clicked country is a draft until Select', ({ isPhone, start, startCode, picked }) => {
     // Radios and the close button are looked up by selector: role and label queries walk every
     // labelled radio in the full country list, which takes seconds (getByLabelText timed out on CI)
     const radio = (code: string) => document.querySelector(`input[type="radio"][id$="__radio-${code}"]`);
@@ -135,7 +135,7 @@ describe('CountryPicker Component', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Select Country' }));
         await screen.findByRole('dialog');
-        expect(radio('US')).toBeChecked();
+        expect(radio(startCode)).toBeChecked();
         expect(radio('HK')).not.toBeChecked();
       },
       15000,

@@ -58,6 +58,9 @@ const filterCountries = (list: Country[], filter: string) => {
   });
 };
 
+const isPhoneValue = (v?: string): v is Country['code'] => countries.some((country) => country.code === v);
+const isCountryName = (v?: string): v is Country['name'] => countries.some((country) => country.name === v);
+
 const CountryPickerModal = forwardRef<HTMLDivElement, ModalBaseProps & CountryPickerModalProps>(
   (
     {
@@ -77,7 +80,6 @@ const CountryPickerModal = forwardRef<HTMLDivElement, ModalBaseProps & CountryPi
 
     // Draft value for modal selection
     const [draftValue, setDraftValue] = useState(committedValue);
-    const isPhoneValue = (v?: string): v is Country['code'] => countries.some((country) => country.code === v);
 
     // Reset draft when modal opens/closes or committed value changes
     useEffect(() => {
@@ -85,7 +87,6 @@ const CountryPickerModal = forwardRef<HTMLDivElement, ModalBaseProps & CountryPi
     }, [isOpen, committedValue]);
 
     // The list edits only the draft; the form's onChange runs on Select
-    const isCountryName = (v?: string): v is Country['name'] => countries.some((country) => country.name === v);
     const draftConfig: Config = isPhone
       ? { isPhone: true, value: isPhoneValue(draftValue) ? draftValue : undefined, onChange: setDraftValue }
       : { isPhone: false, value: isCountryName(draftValue) ? draftValue : undefined, onChange: setDraftValue };
