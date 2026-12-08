@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Search, { type SearchProps } from './Search';
 import { SearchResult } from './SearchResults/SearchResults';
 import { HeaderContext } from '../../site-furniture/Header/Header';
 import { defaultHeaderContext } from '../../site-furniture/Header/utils';
+import { px } from '../../utils';
 
 const fetchData = async (searchQuery: string) => {
   console.log('searchQuery', searchQuery);
@@ -90,5 +92,21 @@ export const Playground: Story = {
     searchResults: [],
     state: 'loading',
     placeholder: 'Search for a maker',
+  },
+};
+
+export const FocusShowsOnlyTheUnderline: Story = {
+  args: Playground.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Search' }));
+    const input = await canvas.findByRole('textbox');
+    await waitFor(() => expect(input).toHaveFocus());
+    await expect(getComputedStyle(input).outlineStyle).toBe('none');
+
+    await userEvent.type(input, '?');
+    await waitFor(() => expect(input.closest(`.${px}-input`)).toHaveClass(`${px}-input--invalid`));
+    await expect(getComputedStyle(input).outlineStyle).toBe('none');
   },
 };
