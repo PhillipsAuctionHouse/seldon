@@ -26,6 +26,20 @@ describe('Icon', () => {
     expect(getByTestId('icon-copied')).toBeInTheDocument();
   });
 
+  it.each([
+    ['Accessible', 'icon-accessible'],
+    ['ClosedCaptionsActive', 'icon-closed-captions-active'],
+    ['ClosedCaptionsInactive', 'icon-closed-captions-inactive'],
+    ['LoadingSpinner', 'icon-loading-spinner'],
+    ['LogOut', 'icon-log-out'],
+    ['Overflow', 'icon-overflow'],
+    ['SuccessCircled', 'icon-success-circled'],
+    ['Wide', 'icon-wide'],
+  ] as const)('should render the Design System Foundations icon %s by name', (icon, testId) => {
+    const { getByTestId } = render(<Icon icon={icon} />);
+    expect(getByTestId(testId)).toBeInTheDocument();
+  });
+
   it('should apply correct height and width styles based on props', () => {
     const { getByTestId } = render(<Icon icon="Account" height={32} width={32} color="$black-100" />);
     const icon = getByTestId('icon-account');
