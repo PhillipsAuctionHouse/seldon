@@ -1,3 +1,10 @@
+# [1.292.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.291.0...v1.292.0) (2026-12-08)
+
+
+### Features
+
+* **Icon:** L3-17191 Add the missing Design System Foundations icons ([#992](https://github.com/PhillipsAuctionHouse/seldon/issues/992)) ([0fb84f8](https://github.com/PhillipsAuctionHouse/seldon/commit/0fb84f8195efd7b6f1e601f6d0b576c679e46982))
+
 # [1.291.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.290.0...v1.291.0) (2026-12-08)
 
 
