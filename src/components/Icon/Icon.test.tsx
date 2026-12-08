@@ -41,11 +41,11 @@ describe('Icon', () => {
   });
 
   it('should draw ClosedCaptionsActive entirely in the given color, so the letters still show when inverted', () => {
-    const { getByTestId } = render(<Icon icon="ClosedCaptionsActive" color="currentColor" />);
-    const fills = [...getByTestId('icon-closed-captions-active').querySelectorAll('path')].map((path) =>
-      path.getAttribute('fill'),
+    const { getByTestId } = render(<Icon icon="ClosedCaptionsActive" color="$test-color" />);
+    const fills = [...getByTestId('icon-closed-captions-active').querySelectorAll('svg *[fill]')].map((shape) =>
+      shape.getAttribute('fill'),
     );
-    expect(fills).toEqual(['currentColor']);
+    expect(fills).toEqual(['#FF0000']);
   });
 
   it('should apply correct height and width styles based on props', () => {
