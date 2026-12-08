@@ -1,3 +1,10 @@
+# [1.291.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.290.0...v1.291.0) (2026-12-08)
+
+
+### Features
+
+* **Search:** L3-17185 Keep Inputs focus box off the header search field ([#993](https://github.com/PhillipsAuctionHouse/seldon/issues/993)) ([bcde9ff](https://github.com/PhillipsAuctionHouse/seldon/commit/bcde9ffe4c38c53e0d737b82c97c7097e304c1cd))
+
 # [1.290.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.289.0...v1.290.0) (2026-12-04)
 
 
