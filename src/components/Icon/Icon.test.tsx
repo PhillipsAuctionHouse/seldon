@@ -40,6 +40,14 @@ describe('Icon', () => {
     expect(getByTestId(testId)).toBeInTheDocument();
   });
 
+  it('should draw ClosedCaptionsActive entirely in the given color, so the letters still show when inverted', () => {
+    const { getByTestId } = render(<Icon icon="ClosedCaptionsActive" color="currentColor" />);
+    const fills = [...getByTestId('icon-closed-captions-active').querySelectorAll('path')].map((path) =>
+      path.getAttribute('fill'),
+    );
+    expect(fills).toEqual(['currentColor']);
+  });
+
   it('should apply correct height and width styles based on props', () => {
     const { getByTestId } = render(<Icon icon="Account" height={32} width={32} color="$black-100" />);
     const icon = getByTestId('icon-account');
