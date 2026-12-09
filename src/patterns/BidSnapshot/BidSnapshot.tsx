@@ -8,7 +8,8 @@ import { Countdown } from '../../components/Countdown/index';
 import { CountdownVariants } from '../../components/Countdown/types';
 import { BidStatusEnum } from './types';
 import BidMessage from './BidMessage';
-import { differenceInMinutes, isAfter } from 'date-fns';
+import { differenceInMinutes } from 'date-fns/differenceInMinutes';
+import { isAfter } from 'date-fns/isAfter';
 import { TextVariants } from '../../components/Text';
 import './_bidSnapshot.scss';
 

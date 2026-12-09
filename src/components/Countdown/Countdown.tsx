@@ -2,14 +2,13 @@ import { ComponentProps, forwardRef, useEffect, useMemo, useState, type ReactEle
 import { getCommonProps } from '../../utils';
 import classnames from 'classnames';
 import { SupportedLanguages } from '../../types/commonTypes';
-import {
-  differenceInDays,
-  differenceInHours,
-  differenceInMilliseconds,
-  differenceInMinutes,
-  differenceInSeconds,
-} from 'date-fns';
-import { zhCN, enUS } from 'date-fns/locale';
+import { differenceInDays } from 'date-fns/differenceInDays';
+import { differenceInHours } from 'date-fns/differenceInHours';
+import { differenceInMilliseconds } from 'date-fns/differenceInMilliseconds';
+import { differenceInMinutes } from 'date-fns/differenceInMinutes';
+import { differenceInSeconds } from 'date-fns/differenceInSeconds';
+import { enUS } from 'date-fns/locale/en-US';
+import { zhCN } from 'date-fns/locale/zh-CN';
 import { CountdownVariants } from './types';
 import { Duration } from './Duration'; // Import the Duration component
 import { Text, TextVariants } from '../Text';

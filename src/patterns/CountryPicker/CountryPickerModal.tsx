@@ -7,7 +7,7 @@ import Text from '../../components/Text/Text';
 import { TextVariants } from '../../components/Text';
 import { Country, ModalBaseProps } from './types';
 import { countries } from './constants';
-import { getSafeCountryCallingCode } from './utils';
+import { getOrderedCountries, getSafeCountryCallingCode } from './utils';
 import { ButtonVariants } from '../../components/Button/types';
 import Icon from '../../components/Icon/Icon';
 import { CountryPickerCountryList } from './CountryPickerCountryList';
@@ -39,8 +39,6 @@ export type CountryPickerModalProps = {
    */
   inputName?: string;
 };
-
-const PRIORITIZED_CODES: readonly Country['code'][] = ['US', 'GB', 'HK', 'CH'];
 
 // Filtering helper
 const filterCountries = (list: Country[], filter: string) => {
@@ -91,14 +89,7 @@ const CountryPickerModal = forwardRef<HTMLDivElement, ModalBaseProps & CountryPi
     const listRef = useRef<HTMLDivElement>(null);
 
     // Split out prioritized countries and the rest
-    const [prioritized, rest] = useMemo(() => {
-      const prioritized = PRIORITIZED_CODES.map((code) => countries.filter((country) => country.code === code)).flat();
-      const rest = countries.filter((country) => !PRIORITIZED_CODES.includes(country.code));
-      return [
-        prioritized, // keep original order for prioritized
-        rest.sort((a, b) => a.name.localeCompare(b.name)),
-      ];
-    }, []);
+    const [prioritized, rest] = useMemo(getOrderedCountries, []);
 
     // Filtering
     const filteredPrioritized = useMemo(() => filterCountries(prioritized, filter), [prioritized, filter]);

@@ -113,13 +113,16 @@
             height: 2.875rem;
           }
 
-          &:focus {
-            outline: none;
-          }
-
           &::placeholder {
             opacity: 0;
           }
+        }
+
+        // Input's text-field focus box is (0,3,0) and its invalid variant (0,4,0). Component CSS
+        // loads in import order, which puts _input.css after this file in apps, so a tie loses.
+        // This selector compiles to (0,5,0) and wins whatever the load order.
+        .#{$px}-input__input.#{$px}-search__input:focus {
+          outline: none;
         }
       }
     }
