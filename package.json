@@ -1,6 +1,6 @@
 {
   "name": "@phillips/seldon",
-  "version": "1.288.0",
+  "version": "1.292.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/PhillipsAuctionHouse/seldon"
@@ -19,6 +19,12 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs",
       "default": "./dist/index.js"
+    },
+    "./types": {
+      "types": "./dist/types/commonTypes.d.ts",
+      "import": "./dist/types/commonTypes.js",
+      "require": "./dist/types/commonTypes.cjs",
+      "default": "./dist/types/commonTypes.js"
     },
     "./dist/": {
       "import": "./dist/"
@@ -104,7 +110,7 @@
     "@storybook/addon-a11y": "^10.2.8",
     "@storybook/addon-docs": "^10.2.8",
     "@storybook/addon-links": "^10.2.8",
-    "@storybook/addon-vitest": "^10.2.8",
+    "@storybook/addon-vitest": "^10.6.2",
     "@storybook/react": "^10.2.8",
     "@storybook/react-vite": "^10.2.8",
     "@svgr/cli": "^8.1.0",
@@ -156,7 +162,7 @@
     "ts-node": "^10.9.2",
     "typescript": "^5.5.4",
     "typescript-eslint": "^8.18.0",
-    "vite": "^7.3.1",
+    "vite": "^7.3.7",
     "vite-plugin-dts": "^4.5.4",
     "vite-plugin-svgr": "^4.5.0",
     "vite-tsconfig-paths": "^6.1.0",

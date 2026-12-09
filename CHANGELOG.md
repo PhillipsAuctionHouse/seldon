@@ -1,3 +1,59 @@
+# [1.292.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.291.0...v1.292.0) (2026-12-08)
+
+
+### Features
+
+* **Icon:** L3-17191 Add the missing Design System Foundations icons ([#992](https://github.com/PhillipsAuctionHouse/seldon/issues/992)) ([0fb84f8](https://github.com/PhillipsAuctionHouse/seldon/commit/0fb84f8195efd7b6f1e601f6d0b576c679e46982))
+
+# [1.291.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.290.0...v1.291.0) (2026-12-08)
+
+
+### Features
+
+* **Search:** L3-17185 Keep Inputs focus box off the header search field ([#993](https://github.com/PhillipsAuctionHouse/seldon/issues/993)) ([bcde9ff](https://github.com/PhillipsAuctionHouse/seldon/commit/bcde9ffe4c38c53e0d737b82c97c7097e304c1cd))
+
+# [1.290.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.289.0...v1.290.0) (2026-12-04)
+
+
+### Features
+
+* **CountryPicker:** L3-16896 add a combobox variant for pickers inside a modal ([#989](https://github.com/PhillipsAuctionHouse/seldon/issues/989)) ([20fe04c](https://github.com/PhillipsAuctionHouse/seldon/commit/20fe04c13e2437c3de82600c76593df596e602ec))
+
+# [1.289.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.4...v1.289.0) (2026-12-03)
+
+
+### Features
+
+* **exports:** L3-17136 publish common enums as @phillips/seldon/types ([#990](https://github.com/PhillipsAuctionHouse/seldon/issues/990)) ([5f1ac6a](https://github.com/PhillipsAuctionHouse/seldon/commit/5f1ac6a75edd5b75922a5b254fed1d4b360fb57c))
+
+## [1.288.4](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.3...v1.288.4) (2026-12-03)
+
+
+### Performance Improvements
+
+* **imports:** L3-17136 import date-fns by subpath instead of the barrels ([#987](https://github.com/PhillipsAuctionHouse/seldon/issues/987)) ([a14d0d5](https://github.com/PhillipsAuctionHouse/seldon/commit/a14d0d531e1f0b7afface44331330e8efdd7ba68))
+
+## [1.288.3](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.2...v1.288.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump nanoid from 3.3.16 to 3.3.20 ([#980](https://github.com/PhillipsAuctionHouse/seldon/issues/980)) ([e8b677d](https://github.com/PhillipsAuctionHouse/seldon/commit/e8b677da9e6f963fd62edab1a6ed06a9b90b6470))
+
+## [1.288.2](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.1...v1.288.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump postcss-selector-parser from 6.1.1 to 6.1.5 ([#958](https://github.com/PhillipsAuctionHouse/seldon/issues/958)) ([a2dc8a5](https://github.com/PhillipsAuctionHouse/seldon/commit/a2dc8a5e0ba92ee10490d15824b61dc53cd9bb1d))
+
+## [1.288.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.288.0...v1.288.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump svgo from 3.3.4 to 3.3.5 ([#930](https://github.com/PhillipsAuctionHouse/seldon/issues/930)) ([e56bf60](https://github.com/PhillipsAuctionHouse/seldon/commit/e56bf60858e878065e34ccdc4e6bee97a55d4d31))
+
 # [1.288.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.287.2...v1.288.0) (2026-12-02)
 
 

@@ -102,6 +102,23 @@ export interface ComboBoxProps {
    * @default 0
    */
   countOfCharsBeforeDropdown?: number;
+
+  /**
+   * Optional content shown before the input text, sized for an icon or a flag
+   */
+  inputAdornment?: React.ReactNode;
+
+  /**
+   * Optional className for the dropdown list, which renders in a portal outside the ComboBox element
+   */
+  popoverClassName?: string;
+
+  /**
+   * Select the input's text when a click lands on a field that shows its selected option, so that typing
+   * replaces the text instead of adding to it.
+   * @default false
+   */
+  selectTextOnClick?: boolean;
 }
 /**
  * ## Overview
@@ -134,6 +151,9 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
     invalid = false,
     invalidText,
     countOfCharsBeforeDropdown = 0,
+    inputAdornment,
+    popoverClassName,
+    selectTextOnClick = false,
     ...props
   },
   ref,
@@ -184,6 +204,18 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
   const selectedOptionDisplayValue = useMemo(() => {
     return selectedOption ? selectedOption.displayValue || memoizedGetOptionLabel(selectedOption) : '';
   }, [selectedOption, memoizedGetOptionLabel]);
+
+  // The option the arrow keys are on, which Enter picks. Left to itself cmdk starts on the first option,
+  // so Enter on a list that was only opened would replace the selected option with the first one.
+  // Set while rendering, not in an effect, so the list never mounts with the first option highlighted.
+  const [highlightedValue, setHighlightedValue] = useState('');
+  const [wasOpen, setWasOpen] = useState(false);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setHighlightedValue(selectedOption?.value ?? '');
+    }
+  }
 
   // Keep the input text in step when the parent changes a controlled value, so a later commit
   // (outside click, Tab, Escape) doesn't re-select the old text and undo the parent's change.
@@ -338,6 +370,10 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
     return inputValue;
   }, [isValueControlled, inputValue, externalValue, previousExternalValue, selectedOption, selectedOptionDisplayValue]);
 
+  // Only while the field shows its selected option: text the user is editing keeps the caret a click gives it
+  const selectsTextOnClick =
+    selectTextOnClick && selectedOption !== null && inputDisplayValue === selectedOptionDisplayValue;
+
   /**
    * Triggered when changing inputText but leaving the field without selecting a new value should reset to the previous selected option
    */
@@ -433,6 +469,8 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
 
         <Command
           loop
+          value={highlightedValue}
+          onValueChange={setHighlightedValue}
           onKeyDown={(e) => {
             setTimeout(() => {
               if (e.key === 'Escape') {
@@ -450,8 +488,14 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                   [`${baseClassName}__input-wrapper--invalid`]: invalid,
                 })}
                 role="combobox"
+                aria-haspopup="listbox"
                 aria-label={labelText}
               >
+                {inputAdornment ? (
+                  <span className={`${baseClassName}__adornment`} data-testid={`${id}-adornment`}>
+                    {inputAdornment}
+                  </span>
+                ) : null}
                 {/** this input doesn't get used by the form it's just for display **/}
                 <CommandInput
                   id={`${id}-input`}
@@ -464,11 +508,24 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                       handleOpen(true);
                     }
                   }}
+                  onMouseDown={(e) => {
+                    // A press on text that is already selected (a second click on the focused field) is held
+                    // by some browsers as a possible drag and collapsed to a caret on release, after the click
+                    // event, which would undo the select() below. Cancelling the press leaves the text alone.
+                    if (selectsTextOnClick && document.activeElement === e.currentTarget) {
+                      e.preventDefault();
+                    }
+                  }}
                   onClick={(e) => {
                     handleOpen(true);
                     e.preventDefault();
                     // Focus the input to allow typing because when the Popover opens it steals focus
                     e.currentTarget.focus();
+                    // On the click, not on focus: a browser puts the caret where the pointer went down after
+                    // the focus event. Text the user is editing is left alone, so a click can still place the caret.
+                    if (selectsTextOnClick) {
+                      e.currentTarget.select();
+                    }
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Tab') {
@@ -498,6 +555,7 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                   onBlur={onBlur}
                   className={classnames(`${baseClassName}__input`, {
                     [`${baseClassName}__input--invalid`]: invalid,
+                    [`${baseClassName}__input--has-adornment`]: !!inputAdornment,
                   })}
                   aria-label={ariaLabelInput}
                   aria-controls={`${id}-content`}
@@ -551,12 +609,20 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
               <Popover.Portal container={popoverContainerRef?.current || document.body}>
                 <Popover.Content
                   id={`${id}-content`}
-                  className={`${baseClassName}__content`}
-                  aria-label={ariaLabelContent}
+                  // Radix gives every popover the dialog role, but this one only wraps the listbox: focus stays
+                  // in the input, and a ComboBox inside a Modal must not read as a second dialog. The listbox
+                  // inside is the popup that aria-haspopup="listbox" announces, so it carries the label.
+                  role="presentation"
+                  className={classnames(`${baseClassName}__content`, popoverClassName)}
                   side="bottom"
                   sideOffset={-5}
                   align="start"
                   alignOffset={0}
+                  // A Modal or Drawer cancels wheel and touch scrolling outside its own element, and this list is
+                  // in a portal outside it. Stopping the events here keeps them from the document listener that
+                  // would cancel them, so the list still scrolls.
+                  onWheel={(event) => event.stopPropagation()}
+                  onTouchMove={(event) => event.stopPropagation()}
                   onFocus={() => {
                     // Popover keeps trying to steal focus when it opens from our input so this fixes that
                     if (document.activeElement !== inputRef.current) {
@@ -567,21 +633,25 @@ const ComboBox = React.forwardRef<HTMLDivElement, ComboBoxProps>(function ComboB
                     width: containerRef.current?.offsetWidth || '100%',
                   }}
                 >
-                  <CommandList className={`${baseClassName}__list`}>
+                  <CommandList className={`${baseClassName}__list`} label={ariaLabelContent}>
                     {filteredOptions.length > 0 ? (
                       <CommandGroup className={`${baseClassName}__group`}>
-                        {filteredOptions.map((option) => (
-                          <CommandItem
-                            className={classnames(`${baseClassName}__item`, {
-                              [`${baseClassName}__item--selected`]: selectedOption?.value === option.value,
-                            })}
-                            key={option.value}
-                            value={option.value}
-                            onSelect={() => handleOptionSelect(option)}
-                            {...(selectedOption?.value === option.value ? { ref: selectedOptionRef } : {})}
-                          >
-                            {renderOption ? renderOption(option) : memoizedGetOptionLabel(option)}
-                          </CommandItem>
+                        {filteredOptions.map((option, index) => (
+                          <React.Fragment key={option.value}>
+                            {index > 0 && option.group !== filteredOptions[index - 1].group ? (
+                              <div role="separator" className={`${baseClassName}__separator`} />
+                            ) : null}
+                            <CommandItem
+                              className={classnames(`${baseClassName}__item`, {
+                                [`${baseClassName}__item--selected`]: selectedOption?.value === option.value,
+                              })}
+                              value={option.value}
+                              onSelect={() => handleOptionSelect(option)}
+                              {...(selectedOption?.value === option.value ? { ref: selectedOptionRef } : {})}
+                            >
+                              {renderOption ? renderOption(option) : memoizedGetOptionLabel(option)}
+                            </CommandItem>
+                          </React.Fragment>
                         ))}
                       </CommandGroup>
                     ) : (

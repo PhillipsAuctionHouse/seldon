@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useState } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ComboBox, { type ComboBoxProps } from './ComboBox';
 import { ComboBoxOption } from './types';
@@ -365,6 +365,58 @@ describe('ComboBox', () => {
 
     await waitFor(() => {
       expect(screen.queryByText('Apple')).not.toBeInTheDocument();
+    });
+  });
+
+  // Enter picks the highlighted option. If the list opened on the first option, Tab into the field
+  // then Enter would silently replace the selected option with the first one.
+  describe('highlighted option when a value is selected', () => {
+    const getHighlighted = () => screen.findByRole('option', { selected: true });
+
+    it('opens on the selected option, so Enter keeps the value', async () => {
+      const onChange = vi.fn();
+      render(<ComboBox {...defaultProps} value="cherry" onChange={onChange} />);
+
+      await userEvent.tab();
+      expect(await getHighlighted()).toHaveTextContent('Cherry');
+      await userEvent.keyboard('{Enter}');
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith('cherry', expect.objectContaining({ value: 'cherry' }));
+    });
+
+    it('moves from the selected option with the arrow keys', async () => {
+      const onChange = vi.fn();
+      render(<ComboBox {...defaultProps} value="cherry" onChange={onChange} />);
+
+      await userEvent.tab();
+      await getHighlighted();
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+
+      expect(onChange).toHaveBeenCalledWith('date', expect.objectContaining({ value: 'date' }));
+    });
+
+    it('goes back to the selected option when the list is opened again', async () => {
+      render(<ComboBox {...defaultProps} value="cherry" />);
+
+      await userEvent.tab();
+      await getHighlighted();
+      await userEvent.keyboard('{ArrowDown}');
+      expect(await getHighlighted()).toHaveTextContent('Date');
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('option')).not.toBeInTheDocument());
+      await userEvent.keyboard('{ArrowDown}');
+
+      expect(await getHighlighted()).toHaveTextContent('Cherry');
+    });
+
+    it('still starts on the first match once the user types', async () => {
+      render(<ComboBox {...defaultProps} value="cherry" />);
+
+      await userEvent.clear(screen.getByTestId('fruit-selector-input'));
+      await userEvent.type(screen.getByTestId('fruit-selector-input'), 'e');
+
+      expect(await getHighlighted()).toHaveTextContent('Apple');
     });
   });
 
@@ -736,5 +788,135 @@ describe('ComboBox', () => {
     await waitFor(() => {
       expect(screen.getByText('Apple')).toBeInTheDocument();
     });
+  });
+
+  describe('grouped options', () => {
+    const groupedOptions: ComboBoxOption[] = [
+      { value: 'apple', label: 'Apple', group: 'favourites' },
+      { value: 'banana', label: 'Banana', group: 'favourites' },
+      { value: 'cherry', label: 'Cherry', group: 'others' },
+      { value: 'date', label: 'Date', group: 'others' },
+    ];
+
+    it('draws one divider where the group changes', async () => {
+      render(<ComboBox {...defaultProps} options={groupedOptions} />);
+      await userEvent.click(screen.getByTestId('fruit-selector-input'));
+
+      const separator = await screen.findByRole('separator');
+      expect(separator.previousElementSibling).toHaveTextContent('Banana');
+      expect(separator.nextElementSibling).toHaveTextContent('Cherry');
+      expect(screen.getAllByRole('separator')).toHaveLength(1);
+    });
+
+    // A divider with options on only one side of it would separate nothing
+    it('draws no divider when the filter leaves options from a single group', async () => {
+      render(<ComboBox {...defaultProps} options={groupedOptions} />);
+      await userEvent.type(screen.getByTestId('fruit-selector-input'), 'a');
+      await screen.findByText('Banana');
+      expect(screen.getByRole('separator')).toBeInTheDocument();
+
+      await userEvent.type(screen.getByTestId('fruit-selector-input'), 'pp');
+
+      await waitFor(() => expect(screen.queryByText('Banana')).not.toBeInTheDocument());
+      expect(screen.getByText('Apple')).toBeInTheDocument();
+      expect(screen.queryByRole('separator')).not.toBeInTheDocument();
+    });
+
+    it('draws no divider between options without a group', async () => {
+      render(<ComboBox {...defaultProps} />);
+      await userEvent.click(screen.getByTestId('fruit-selector-input'));
+      await screen.findByText('Apple');
+
+      expect(screen.queryByRole('separator')).not.toBeInTheDocument();
+    });
+  });
+
+  it('shows the input adornment and leaves room for it in the input', () => {
+    render(<ComboBox {...defaultProps} inputAdornment={<img src="flag.png" alt="France flag" />} />);
+
+    expect(screen.getByTestId('fruit-selector-adornment')).toContainElement(screen.getByAltText('France flag'));
+    expect(screen.getByTestId('fruit-selector-input')).toHaveClass('seldon-combo-box__input--has-adornment');
+  });
+
+  it('renders no adornment element by default', () => {
+    render(<ComboBox {...defaultProps} />);
+
+    expect(screen.queryByTestId('fruit-selector-adornment')).not.toBeInTheDocument();
+    expect(screen.getByTestId('fruit-selector-input')).not.toHaveClass('seldon-combo-box__input--has-adornment');
+  });
+
+  // Typed with real keystrokes after a click: a click puts the caret in the text, it does not replace it
+  describe('selectTextOnClick', () => {
+    it('selects the text of the selected option on a click, so typing replaces it', async () => {
+      render(<ComboBox {...defaultProps} value="apple" onChange={vi.fn()} selectTextOnClick />);
+      const input = screen.getByTestId('fruit-selector-input');
+
+      await userEvent.click(input);
+      await userEvent.keyboard('ban');
+
+      expect(input).toHaveValue('ban');
+      expect(await screen.findByRole('option', { name: 'Banana' })).toBeInTheDocument();
+    });
+
+    it('leaves the caret where a click put it while the user is editing the text', async () => {
+      render(<ComboBox {...defaultProps} value="apple" onChange={vi.fn()} selectTextOnClick />);
+      const input = screen.getByTestId('fruit-selector-input');
+
+      await userEvent.click(input);
+      await userEvent.keyboard('ban');
+      await userEvent.click(input);
+      await userEvent.keyboard('a');
+
+      expect(input).toHaveValue('bana');
+    });
+
+    // Some browsers hold a press on selected text as a possible drag and put the caret there on release,
+    // after the click event, which gave "+4fra4" on a second click. jsdom has no such step, so this checks
+    // the press is cancelled: fireEvent returns false when the handler called preventDefault.
+    it('cancels the press of a second click on the focused field, so the browser cannot collapse the selection', async () => {
+      render(<ComboBox {...defaultProps} value="apple" onChange={vi.fn()} selectTextOnClick />);
+      const input = screen.getByTestId('fruit-selector-input');
+
+      await userEvent.click(input);
+      expect(fireEvent.mouseDown(input)).toBe(false);
+
+      await userEvent.click(input);
+      await userEvent.keyboard('ban');
+      expect(input).toHaveValue('ban');
+    });
+
+    it('lets the press through when the field has no focus yet or the user is editing the text', async () => {
+      render(<ComboBox {...defaultProps} value="apple" onChange={vi.fn()} selectTextOnClick />);
+      const input = screen.getByTestId('fruit-selector-input');
+
+      // The first press has to give the field focus
+      expect(fireEvent.mouseDown(input)).toBe(true);
+
+      await userEvent.click(input);
+      await userEvent.keyboard('ban');
+      // The press places the caret in the typed text
+      expect(fireEvent.mouseDown(input)).toBe(true);
+    });
+
+    it('is off by default: typing after a click adds to the text', async () => {
+      render(<ComboBox {...defaultProps} value="apple" onChange={vi.fn()} />);
+      const input = screen.getByTestId('fruit-selector-input');
+
+      await userEvent.click(input);
+      await userEvent.keyboard('ban');
+
+      expect(input).toHaveValue('Appleban');
+    });
+  });
+
+  // The list renders in a portal, so a consumer cannot reach it from the ComboBox's own className
+  it('adds popoverClassName to the list, which is not announced as a dialog', async () => {
+    render(<ComboBox {...defaultProps} ariaLabelContent="Fruits" popoverClassName="wide-list" />);
+    await userEvent.click(screen.getByTestId('fruit-selector-input'));
+
+    // The listbox is the popup aria-haspopup="listbox" promises, so it is what carries the name
+    const list = await screen.findByRole('listbox', { name: 'Fruits' });
+    expect(list.closest('.seldon-combo-box__content')).toHaveClass('wide-list');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

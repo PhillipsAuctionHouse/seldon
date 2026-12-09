@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import { useState } from 'react';
 import { CountryCode } from './types';
+import { CountryPickerVariants } from '../CountryPicker/types';
 
 // A consumer that keeps both the number and the country in its own state, like a form library would
 function ControlledPhoneNumberInput({
@@ -124,5 +125,65 @@ describe('PhoneNumberInput', () => {
     render(<PhoneNumberInput countryCode="US" />);
     await pickCountry('United Kingdom');
     expect(screen.getByTestId('phone-country-code-hidden-input')).toHaveValue('GB');
+  });
+
+  // For a phone field that already sits inside a modal: the country list opens inline, not in a second modal
+  describe('combobox country picker', () => {
+    it('opens the modal picker unless countryPickerVariant says otherwise', async () => {
+      render(<PhoneNumberInput countryCode="US" />);
+      await userEvent.click(screen.getByRole('button', { name: 'Phone country' }));
+
+      expect(await screen.findByRole('dialog')).toBe(screen.getByTestId('country-picker-modal'));
+    });
+
+    it('picks the country from an inline list and reports it with the typed number', async () => {
+      const handleChange = vi.fn();
+      function ControlledComboBoxPhoneNumberInput() {
+        const [value, setValue] = useState('7700900123');
+        const [countryCode, setCountryCode] = useState<CountryCode>('US');
+        return (
+          <PhoneNumberInput
+            value={value}
+            countryCode={countryCode}
+            countryPickerVariant={CountryPickerVariants.combobox}
+            handleValueChange={(val, code) => {
+              setValue(val);
+              setCountryCode(code);
+              handleChange(val, code);
+            }}
+          />
+        );
+      }
+      render(<ControlledComboBoxPhoneNumberInput />);
+      const countryField = screen.getByTestId('country-picker-value-input');
+      expect(countryField).toHaveValue('+1');
+
+      await userEvent.click(countryField);
+      await userEvent.click(await screen.findByRole('option', { name: 'United Kingdom +44' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(handleChange).toHaveBeenLastCalledWith('7700900123', 'GB');
+      expect(countryField).toHaveValue('+44');
+      expect(screen.getByTestId('phone-country-code-hidden-input')).toHaveValue('GB');
+      expect(screen.getByTestId('phone-number-hidden-input')).toHaveValue('7700900123');
+    });
+
+    // PhoneNumberInput builds the picker itself, so a translated site can only reach this text through it
+    it('hands the empty-list text to the country picker', async () => {
+      render(
+        <PhoneNumberInput
+          countryCode="GB"
+          countryPickerVariant={CountryPickerVariants.combobox}
+          countryPickerNoOptionsMessage="没有匹配的国家"
+        />,
+      );
+      const countryField = screen.getByTestId('country-picker-value-input');
+
+      await userEvent.click(countryField);
+      await userEvent.keyboard('Atlantis');
+
+      expect(countryField).toHaveValue('Atlantis');
+      expect(await screen.findByText('没有匹配的国家')).toBeInTheDocument();
+    });
   });
 });
