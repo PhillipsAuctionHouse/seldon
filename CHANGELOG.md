@@ -1,3 +1,10 @@
+## [1.292.1](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.292.0...v1.292.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump dompurify from 3.4.12 to 3.4.17 ([#955](https://github.com/PhillipsAuctionHouse/seldon/issues/955)) ([9a9ee6f](https://github.com/PhillipsAuctionHouse/seldon/commit/9a9ee6f836c31d9308c28278586a2672c040e0d5))
+
 # [1.292.0](https://github.com/PhillipsAuctionHouse/seldon/compare/v1.291.0...v1.292.0) (2026-12-08)
 
 
