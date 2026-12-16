@@ -1,18 +1,8 @@
-import {
-  ComponentProps,
-  forwardRef,
-  useRef,
-  useState,
-  useEffect,
-  useCallback,
-  memo,
-  version as reactVersion,
-} from 'react';
+import { ComponentProps, forwardRef, useRef, useState, useEffect, memo, version as reactVersion } from 'react';
 import classnames from 'classnames';
 
 import { getCommonProps } from '../../utils';
 import { Icon } from '../Icon';
-import { isImageValid } from './utils';
 import { AspectRatio } from './types';
 import './_seldonImage.scss';
 
@@ -88,8 +78,6 @@ export interface SeldonImageProps extends ComponentProps<'div'> {
   imageBlocked?: boolean;
 }
 
-const isServer = typeof window === 'undefined';
-
 /**
  * ## Overview
  *
@@ -125,54 +113,27 @@ const SeldonImage = memo(
       const { className: baseClassName, ...commonProps } = getCommonProps(props, 'SeldonImage');
       const imgRef = useRef<HTMLImageElement>(null);
 
-      const [loadingState, setLoadingState] = useState<'loading' | 'loaded' | 'error'>(() => {
-        if (!src) {
-          return 'error';
-        }
-        if (isServer) {
-          return 'loading';
-        }
-        const element = document.getElementById(src);
+      const [loadingState, setLoadingState] = useState<'loading' | 'loaded' | 'error'>(src ? 'loading' : 'error');
 
-        if (element instanceof HTMLImageElement && !element.classList.contains(`${baseClassName}-img--hidden`)) {
-          return 'loaded';
-        }
-
-        const img = document.createElement('img');
-        if (srcSet) {
-          img.srcset = srcSet;
-        }
-        if (sizes) {
-          img.sizes = sizes;
-        }
-        img.src = src;
-        if (img.complete) {
-          return 'loaded';
-        }
-
-        return 'loading';
-      });
-
-      const loadImage = useCallback(async () => {
-        if (!src) {
+      // The image may finish or fail before hydration, so React never sees onLoad/onError.
+      // Read the real <img> instead of probing with a detached one: a detached <img> ignores
+      // loading="lazy" and downloads every image on a client-side mount.
+      useEffect(() => {
+        const img = imgRef.current;
+        if (!src || !img?.complete || !img.decode) {
           return;
         }
-        const isValid = await isImageValid({
-          img: imgRef.current,
-          src,
-          srcSet,
-          sizes,
-        });
-        if (!isValid) {
-          setLoadingState('error');
-        } else {
-          setLoadingState('loaded');
-        }
+        // decode() rather than naturalWidth: Chromium and WebKit report naturalWidth 0 for a loaded 1px
+        // image with srcset width descriptors, which would show a working image as broken.
+        let stale = false;
+        img.decode().then(
+          () => !stale && setLoadingState('loaded'),
+          () => !stale && setLoadingState('error'),
+        );
+        return () => {
+          stale = true;
+        };
       }, [src, srcSet, sizes]);
-
-      useEffect(() => {
-        void loadImage();
-      }, [loadImage]);
 
       return (
         <div
